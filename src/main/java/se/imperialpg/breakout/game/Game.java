@@ -1,6 +1,7 @@
 package se.imperialpg.breakout.game;
 
 import se.imperialpg.breakout.entity.Ball;
+import se.imperialpg.breakout.entity.Block;
 import se.imperialpg.breakout.entity.Paddle;
 import se.imperialpg.breakout.level.Level;
 
@@ -76,6 +77,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
         score = 0;
         addGameObject(new Paddle(350,550));
         addGameObject(new Ball(390, 530));
+        addGameObject(new Block(570, 330));
     }
 
     /**
@@ -309,5 +311,14 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     @Override
     public void keyTyped(KeyEvent event) {
+    }
+
+    /**
+     * Used for Ball, unmodifiable list for GameObjects.
+     * @return un modifiable list of objects
+     */
+
+    public List<GameObject> getObjects() {
+        return List.copyOf(objects);
     }
 }

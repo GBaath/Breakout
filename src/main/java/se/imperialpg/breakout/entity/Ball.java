@@ -56,7 +56,20 @@ public class Ball extends GameObject {
         if (y >= 600) {
             game.endGame();
         }
+
+        for (GameObject object: game.getObjects()) {
+            if (object instanceof Block block) {
+                checkBlockCollision(block);
+            }
         }
+    }
+
+    public void checkBlockCollision(Block block) {
+        if (block.isDestroyed() == false && intersects(block) ) {
+                bounceY();
+                block.hit();
+        }
+    }
 
     @Override
     public void render(Graphics2D graphics) {
