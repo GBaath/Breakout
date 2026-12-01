@@ -1,62 +1,65 @@
 package se.imperialpg.breakout.game;
 
-import se.imperialpg.breakout.entity.Ball;
-import se.imperialpg.breakout.entity.Block;
-import se.imperialpg.breakout.entity.Paddle;
-import se.imperialpg.breakout.level.Level;
-
-import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
-import java.awt.Window;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Window;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+
+import se.imperialpg.breakout.entity.Ball;
+import se.imperialpg.breakout.entity.Paddle;
+import se.imperialpg.breakout.level.Level;
+
 public class Game extends JPanel implements Runnable, KeyListener {
 
     private final GameProperties gameProperties;
     private final List<GameObject> objects = new ArrayList<>();
+    private final CollisionHelper collisionHelper = new CollisionHelper(this);
 
     private final Level level = new Level();
     private final Menu menu = new Menu();
+    protected Ball ball;
     private volatile boolean running;
-    private volatile GameState gameState = GameState.Menu; //start in menu
+    private volatile GameState gameState = GameState.Menu; // start in menu
 
-    //score things to extract later
+    // score things to extract later
     private int score;
     private int highScore;
     private String playerName = "Player";
     private int roundNumber = 1;
 
-    private enum GameState{
+    private enum GameState {
         Menu,
         Game,
         GameOver,
         ScoreList
     }
 
-
     public Game() {
-        //window settings
+        // window settings
         gameProperties = new GameProperties(
                 new GameProperties.WindowProperties(800, 600, 60),
-                new GameProperties.DifficultyProperties(100, 300, 3, 8)
-        );
+                new GameProperties.DifficultyProperties(100, 300, 3, 8));
         setPreferredSize(new Dimension(
                 gameProperties.windowProperties().width(),
-                gameProperties.windowProperties().height()
-        ));
+                gameProperties.windowProperties().height()));
         setBackground(Color.BLACK);
         setFocusable(true);
-        //setup keyevent listener
+        // setup keyevent listener
         addKeyListener(this);
+    }
+
+    public Ball getBall() {
+        return ball;
     }
 
     /**
@@ -64,7 +67,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
      */
     public void start() {
         running = true;
-        //thread to manage framerate
+        // thread to manage framerate
         new Thread(this, "gameloop").start();
     }
 
@@ -75,9 +78,9 @@ public class Game extends JPanel implements Runnable, KeyListener {
         objects.clear();
         gameState = GameState.Game;
         score = 0;
-        addGameObject(new Paddle(350,550));
-        addGameObject(new Ball(390, 530));
-        addGameObject(new Block(570, 330));
+        addGameObject(new Paddle(350, 550));
+        ball = (Ball) addGameObject(new Ball(390, 530));
+
     }
 
     /**
@@ -85,15 +88,18 @@ public class Game extends JPanel implements Runnable, KeyListener {
      */
     public void endGame() {
         gameState = GameState.GameOver;
+        objects.clear();
     }
 
     /**
      * add a new gameobject and add to subscription list, calls initialize
+     *
      * @param object the new gameobject to add
      */
-    public void addGameObject(GameObject object) {
+    public GameObject addGameObject(GameObject object) {
         objects.add(object);
         object.initialize(this);
+        return object;
     }
 
     /**
@@ -139,7 +145,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
      * we use this method to avoid references to Game from the Menu class
      */
     private void updateMenu() {
-        //did we get a new selection last frame?
+        // did we get a new selection last frame?
         Menu.Selection selection = menu.consumeSelection();
 
         if (selection != null) {
@@ -164,6 +170,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
         for (GameObject object : objects) {
             object.update(gameProperties.deltaTime());
         }
+        collisionHelper.checkBallIntersections(objects, gameProperties);
     }
 
     private void updateGameOver() {
@@ -174,6 +181,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     /**
      * called from jpanel repaint
+     *
      * @param graphics the <code>Graphics</code> object to protect
      */
     @Override
@@ -184,6 +192,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     /**
      * switch for all render states
+     *
      * @param graphics renderer to use
      */
     private void renderState(Graphics2D graphics) {
@@ -197,6 +206,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     /**
      * bridge to menu.renderMenu
+     *
      * @param graphics renderer to use
      */
     private void renderMenu(Graphics2D graphics) {
@@ -205,6 +215,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     /**
      * bridge to game.renderGame
+     *
      * @param graphics renderer to use
      */
     private void renderGame(Graphics2D graphics) {
@@ -213,21 +224,37 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     /**
      * renderObjectsAndHud + Gameovertexts
+     * 
      * @param graphics renderer to use
      */
     private void renderGameOver(Graphics2D graphics) {
+        // TODO remove this and place in highscore list somewher
         renderObjectsAndHud(graphics);
+
+        // GO text
         graphics.setColor(Color.RED);
         graphics.setFont(new Font("Arial", Font.BOLD, 48));
         String text = "GAME OVER";
         FontMetrics metrics = graphics.getFontMetrics();
+        // screen middle
         graphics.drawString(text,
                 (gameProperties.windowProperties().width() - metrics.stringWidth(text)) / 2,
                 gameProperties.windowProperties().height() / 2);
+
+        // key prompt
+        graphics.setColor(Color.WHITE);
+        graphics.setFont(new Font("Arial", Font.PLAIN, 24));
+        String restartText = "Press R to restart or Esc for menu";
+        metrics = graphics.getFontMetrics();
+        // screen middle below
+        graphics.drawString(restartText,
+                (gameProperties.windowProperties().width() - metrics.stringWidth(restartText)) / 2,
+                gameProperties.windowProperties().height() / 2 + 40);
     }
 
     /**
      * bridge to game.RenderScorelist
+     *
      * @param graphics renderer to use
      */
     private void renderScoreList(Graphics2D graphics) {
@@ -235,6 +262,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     /**
      * calls the render function for each gameobject in list as well as render hud
+     *
      * @param graphics renderer to use
      */
     private void renderObjectsAndHud(Graphics2D graphics) {
@@ -247,6 +275,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     /**
      * renders hud elements
+     *
      * @param graphics renderer to use
      */
     private void renderHud(Graphics2D graphics) {
@@ -260,9 +289,14 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     /**
      * send Keyevents to all gameobjects
+     * 
      * @param event
      */
     private void dispatchInput(KeyEvent event) {
+        // debug endgame
+        if (event.getKeyCode() == KeyEvent.VK_K)
+            endGame();
+
         synchronized (this) {
             for (GameObject object : objects) {
                 if (object instanceof InputReceiver receiver) {
@@ -274,15 +308,19 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     /**
      * used to restart game
+     * R for restar ESC for close
      */
     private void handleGameOverInput(KeyEvent event) {
         if (event.getKeyCode() == KeyEvent.VK_R) {
             initializeGame();
+        } else if (event.getKeyCode() == KeyEvent.VK_ESCAPE) {
+            gameState = GameState.Menu;
         }
     }
 
     /**
      * bridge to handle pressedinput to gamestates
+     *
      * @param event the event to be processed
      */
     @Override
@@ -295,6 +333,11 @@ public class Game extends JPanel implements Runnable, KeyListener {
         }
     }
 
+    /**
+     * send input to menu class
+     * 
+     * @param event event to send
+     */
     private void handleMenuInput(KeyEvent event) {
         menu.receiveInput(event);
     }
@@ -311,14 +354,5 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     @Override
     public void keyTyped(KeyEvent event) {
-    }
-
-    /**
-     * Used for Ball, unmodifiable list for GameObjects.
-     * @return un modifiable list of objects
-     */
-
-    public List<GameObject> getObjects() {
-        return List.copyOf(objects);
     }
 }
