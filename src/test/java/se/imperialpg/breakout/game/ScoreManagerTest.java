@@ -1,0 +1,52 @@
+package se.imperialpg.breakout.game;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ScoreManagerTest {
+    @TempDir
+    Path tempDir;
+
+    @Test
+    void submitScoreAndSaveScoresWriteSubmittedEntries() throws IOException {
+        Path scoreFile = tempDir.resolve("scores.txt");
+        ScoreManager scoreManager = new ScoreManager(scoreFile);
+
+        scoreManager.submitScore("GurraB", 120);
+        scoreManager.submitScore("Steffe M.", 95);
+        scoreManager.SaveScores();
+
+        assertEquals(List.of("GurraB,120", "Steffe M.,95"), Files.readAllLines(scoreFile));
+    }
+
+    @Test
+    void loadScoresKeepsValidEntriesAndSkipsRowsWithWrongFieldCount() throws IOException {
+        Path scoreFile = tempDir.resolve("scores.txt");
+        Files.write(scoreFile, List.of("GurraB,120", "invalid", "Steffe M.,95,extra"));
+        ScoreManager scoreManager = new ScoreManager(scoreFile);
+
+        scoreManager.loadScores();
+        scoreManager.SaveScores();
+
+        assertEquals(List.of("GurraB,120"), Files.readAllLines(scoreFile));
+    }
+
+    @Test
+    void resetScoresClearsLoadedEntries() throws IOException {
+        Path scoreFile = tempDir.resolve("scores.txt");
+        Files.write(scoreFile, List.of("GurraB,120"));
+        ScoreManager scoreManager = new ScoreManager(scoreFile);
+
+        scoreManager.loadScores();
+        scoreManager.resetScores();
+        scoreManager.SaveScores();
+
+        assertEquals(List.of(), Files.readAllLines(scoreFile));
+    }
+}

@@ -26,6 +26,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
     private final GameProperties gameProperties = new GameProperties(
             new GameProperties.WindowProperties(800, 600, 60),
             new GameProperties.DifficultyProperties(100, 300, 3, 8));
+    private final ScoreManager scoreManager = new ScoreManager();
 
     private final Level level = new Level(gameProperties.windowProperties());
     private final Menu menu = new Menu();
@@ -36,7 +37,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
     // score things to extract later
     private int score;
     private int highScore;
-    private String playerName = "Player";
+    private String playerName = "";
     private int roundNumber = 1;
 
     private enum GameState {
@@ -88,6 +89,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
      */
     public void endGame() {
         gameState = GameState.GameOver;
+        playerName = "";
         objects.clear();
     }
 
@@ -224,6 +226,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     /**
      * renderObjectsAndHud + Gameovertexts
+     * TODO clean
      * 
      * @param graphics renderer to use
      */
@@ -241,15 +244,26 @@ public class Game extends JPanel implements Runnable, KeyListener {
                 (gameProperties.windowProperties().width() - metrics.stringWidth(text)) / 2,
                 gameProperties.windowProperties().height() / 2);
 
-        // key prompt
         graphics.setColor(Color.WHITE);
         graphics.setFont(new Font("Arial", Font.PLAIN, 24));
-        String restartText = "Press R to restart or Esc for menu";
+        String scoreText = "Score: " + score;
         metrics = graphics.getFontMetrics();
-        // screen middle below
-        graphics.drawString(restartText,
-                (gameProperties.windowProperties().width() - metrics.stringWidth(restartText)) / 2,
+        graphics.drawString(scoreText,
+                (gameProperties.windowProperties().width() - metrics.stringWidth(scoreText)) / 2,
                 gameProperties.windowProperties().height() / 2 + 40);
+
+        String nameText = "Your name: " + playerName;
+        metrics = graphics.getFontMetrics();
+        graphics.drawString(nameText,
+                (gameProperties.windowProperties().width() - metrics.stringWidth(nameText)) / 2,
+                gameProperties.windowProperties().height() / 2 + 75);
+
+        graphics.setFont(new Font("Arial", Font.PLAIN, 18));
+        String inputPrompt = "Press Enter to submit, Esc for menu";
+        metrics = graphics.getFontMetrics();
+        graphics.drawString(inputPrompt,
+                (gameProperties.windowProperties().width() - metrics.stringWidth(inputPrompt)) / 2,
+                gameProperties.windowProperties().height() / 2 + 110);
     }
 
     /**
@@ -283,7 +297,6 @@ public class Game extends JPanel implements Runnable, KeyListener {
         graphics.setFont(new Font("Arial", Font.BOLD, 18));
         graphics.drawString("Score: " + score, 20, 30);
         graphics.drawString("High Score: " + highScore, 20, 55);
-        graphics.drawString("Player: " + playerName, gameProperties.windowProperties().width() - 180, 30);
         graphics.drawString("Round: " + roundNumber, gameProperties.windowProperties().width() - 180, 55);
     }
 
@@ -307,13 +320,20 @@ public class Game extends JPanel implements Runnable, KeyListener {
     }
 
     /**
-     * used to restart game
-     * R for restar ESC for close
+     * Restart the game, submit the score, or return to the menu.
      */
     private void handleGameOverInput(KeyEvent event) {
-        if (event.getKeyCode() == KeyEvent.VK_R) {
-            initializeGame();
-        } else if (event.getKeyCode() == KeyEvent.VK_ESCAPE) {
+        /*
+         * if (event.getKeyCode() == KeyEvent.VK_R) {
+         * // initializeGame();
+         * } else
+         */
+        if (event.getKeyCode() == KeyEvent.VK_ESCAPE) {
+            gameState = GameState.Menu;
+        } else if (event.getKeyCode() == KeyEvent.VK_BACK_SPACE && !playerName.isEmpty()) {
+            playerName = playerName.substring(0, playerName.length() - 1);
+        } else if (event.getKeyCode() == KeyEvent.VK_ENTER && !playerName.isBlank()) {
+            scoreManager.submitScore(playerName, score);
             gameState = GameState.Menu;
         }
     }
@@ -354,5 +374,8 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     @Override
     public void keyTyped(KeyEvent event) {
+        if (gameState == GameState.GameOver && !Character.isISOControl(event.getKeyChar())) {
+            playerName += event.getKeyChar();
+        }
     }
 }
