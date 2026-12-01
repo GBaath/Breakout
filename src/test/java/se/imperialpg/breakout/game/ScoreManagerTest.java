@@ -49,4 +49,19 @@ class ScoreManagerTest {
 
         assertEquals(List.of(), Files.readAllLines(scoreFile));
     }
+
+    @Test
+    void getTopScoresSortsDescendingAndLimitsToTenEntries() {
+        Path scoreFile = tempDir.resolve("scores.txt");
+        ScoreManager scoreManager = new ScoreManager(scoreFile);
+        for (int score = 0; score < 12; score++) {
+            scoreManager.submitScore("Player" + score, score);
+        }
+
+        List<ScoreEntry> topScores = new ScoreManager(scoreFile).getTopScores();
+
+        assertEquals(10, topScores.size());
+        assertEquals(new ScoreEntry("Player11", 11), topScores.get(0));
+        assertEquals(new ScoreEntry("Player2", 2), topScores.get(9));
+    }
 }

@@ -27,6 +27,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
             new GameProperties.WindowProperties(800, 600, 60),
             new GameProperties.DifficultyProperties(100, 300, 3, 8));
     private final ScoreManager scoreManager = new ScoreManager();
+    private List<ScoreEntry> highScores = List.of();
 
     private final Level level = new Level(gameProperties.windowProperties());
     private final Menu menu = new Menu();
@@ -153,7 +154,10 @@ public class Game extends JPanel implements Runnable, KeyListener {
         if (selection != null) {
             switch (selection) {
                 case PLAY -> initializeGame();
-                case HIGHSCORE -> gameState = GameState.ScoreList;
+                case HIGHSCORE -> {
+                    highScores = scoreManager.getTopScores();
+                    gameState = GameState.ScoreList;
+                }
                 case QUIT -> {
                     running = false;
                     Window window = SwingUtilities.getWindowAncestor(this);
@@ -268,10 +272,40 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     /**
      * bridge to game.RenderScorelist
-     *
+     * TODO clean
+     * 
      * @param graphics renderer to use
      */
     private void renderScoreList(Graphics2D graphics) {
+        int width = getWidth();
+        int height = getHeight();
+
+        graphics.setColor(Color.WHITE);
+        graphics.setFont(new Font("Arial", Font.BOLD, 40));
+        String title = "HIGH SCORES";
+        FontMetrics metrics = graphics.getFontMetrics();
+        graphics.drawString(title, (width - metrics.stringWidth(title)) / 2, height / 5);
+
+        graphics.setFont(new Font("Arial", Font.PLAIN, 20));
+        metrics = graphics.getFontMetrics();
+        if (highScores.isEmpty()) {
+            String emptyMessage = "No scores yet";
+            graphics.drawString(emptyMessage, (width - metrics.stringWidth(emptyMessage)) / 2, height / 2);
+        } else {
+            int firstEntryY = height / 3;
+            int entrySpacing = 30;
+            for (int i = 0; i < highScores.size(); i++) {
+                ScoreEntry entry = highScores.get(i);
+                String scoreText = (i + 1) + ".  " + entry.playerName() + "  -  " + entry.score();
+                graphics.drawString(scoreText, (width - metrics.stringWidth(scoreText)) / 2,
+                        firstEntryY + i * entrySpacing);
+            }
+        }
+
+        graphics.setFont(new Font("Arial", Font.PLAIN, 18));
+        String prompt = "Press Esc to return to menu";
+        metrics = graphics.getFontMetrics();
+        graphics.drawString(prompt, (width - metrics.stringWidth(prompt)) / 2, height - 25);
     }
 
     /**
@@ -363,6 +397,9 @@ public class Game extends JPanel implements Runnable, KeyListener {
     }
 
     private void handleScoreListInput(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.VK_ESCAPE) {
+            gameState = GameState.Menu;
+        }
     }
 
     @Override

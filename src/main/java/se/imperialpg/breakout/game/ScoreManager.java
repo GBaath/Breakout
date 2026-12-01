@@ -6,8 +6,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 public class ScoreManager {
+    private static final int TOP_SCORE_LIMIT = 10;
+
     private final Path scoreFilePath;
     private ArrayList<ScoreEntry> scores = new ArrayList<>();
 
@@ -17,11 +21,19 @@ public class ScoreManager {
 
     ScoreManager(Path scoreFilePath) {
         this.scoreFilePath = scoreFilePath;
+        loadScores();
     }
 
     public void submitScore(String playerName, int score) {
         scores.add(new ScoreEntry(playerName, score));
         SaveScores();
+    }
+
+    public List<ScoreEntry> getTopScores() {
+        return scores.stream()
+                .sorted(Comparator.comparingInt(ScoreEntry::score).reversed())
+                .limit(TOP_SCORE_LIMIT)
+                .toList();
     }
 
     private void ensureScoreFileExists() throws IOException {
