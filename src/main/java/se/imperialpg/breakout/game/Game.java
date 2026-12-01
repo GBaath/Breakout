@@ -26,10 +26,11 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     private final Level level = new Level();
     private final Menu menu = new Menu();
+    private final Ball ball;
     private volatile boolean running;
-    private volatile GameState gameState = GameState.Menu; //start in menu
+    private volatile GameState gameState = GameState.Menu; // start in menu
 
-    //score things to extract later
+    // score things to extract later
     private int score;
     private int highScore;
     private String playerName = "Player";
@@ -42,21 +43,22 @@ public class Game extends JPanel implements Runnable, KeyListener {
         ScoreList
     }
 
-
     public Game() {
-        //window settings
+        // window settings
         gameProperties = new GameProperties(
                 new GameProperties.WindowProperties(800, 600, 60),
-                new GameProperties.DifficultyProperties(100, 300, 3, 8)
-        );
+                new GameProperties.DifficultyProperties(100, 300, 3, 8));
         setPreferredSize(new Dimension(
                 gameProperties.windowProperties().width(),
-                gameProperties.windowProperties().height()
-        ));
+                gameProperties.windowProperties().height()));
         setBackground(Color.BLACK);
         setFocusable(true);
-        //setup keyevent listener
+        // setup keyevent listener
         addKeyListener(this);
+    }
+
+    public Ball getBall() {
+        return ball;
     }
 
     /**
@@ -64,7 +66,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
      */
     public void start() {
         running = true;
-        //thread to manage framerate
+        // thread to manage framerate
         new Thread(this, "gameloop").start();
     }
 
@@ -76,7 +78,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
         gameState = GameState.Game;
         score = 0;
         addGameObject(new Paddle(350, 550));
-        addGameObject(new Ball(390, 530));
+        ball = addGameObject(new Ball(390, 530));
 
     }
 
@@ -141,7 +143,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
      * we use this method to avoid references to Game from the Menu class
      */
     private void updateMenu() {
-        //did we get a new selection last frame?
+        // did we get a new selection last frame?
         Menu.Selection selection = menu.consumeSelection();
 
         if (selection != null) {
@@ -220,28 +222,29 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     /**
      * renderObjectsAndHud + Gameovertexts
+     * 
      * @param graphics renderer to use
      */
     private void renderGameOver(Graphics2D graphics) {
-        //TODO remove this and place in highscore list somewher
+        // TODO remove this and place in highscore list somewher
         renderObjectsAndHud(graphics);
 
-        //GO text
+        // GO text
         graphics.setColor(Color.RED);
         graphics.setFont(new Font("Arial", Font.BOLD, 48));
         String text = "GAME OVER";
         FontMetrics metrics = graphics.getFontMetrics();
-        //screen middle
+        // screen middle
         graphics.drawString(text,
                 (gameProperties.windowProperties().width() - metrics.stringWidth(text)) / 2,
                 gameProperties.windowProperties().height() / 2);
 
-        //key prompt
+        // key prompt
         graphics.setColor(Color.WHITE);
         graphics.setFont(new Font("Arial", Font.PLAIN, 24));
         String restartText = "Press R to restart or Esc for menu";
         metrics = graphics.getFontMetrics();
-        //screen middle below
+        // screen middle below
         graphics.drawString(restartText,
                 (gameProperties.windowProperties().width() - metrics.stringWidth(restartText)) / 2,
                 gameProperties.windowProperties().height() / 2 + 40);
@@ -284,12 +287,12 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     /**
      * send Keyevents to all gameobjects
+     * 
      * @param event
      */
-    private void dispatchInput(KeyEvent event)
-    {
-        //debug endgame
-        if(event.getKeyCode() == KeyEvent.VK_K)
+    private void dispatchInput(KeyEvent event) {
+        // debug endgame
+        if (event.getKeyCode() == KeyEvent.VK_K)
             endGame();
 
         synchronized (this) {
@@ -330,6 +333,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     /**
      * send input to menu class
+     * 
      * @param event event to send
      */
     private void handleMenuInput(KeyEvent event) {
