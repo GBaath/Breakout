@@ -15,20 +15,41 @@ public class ScoreManager {
     private final Path scoreFilePath;
     private ArrayList<ScoreEntry> scores = new ArrayList<>();
 
+    /**
+     * Creates a new score manager with the default score file path.
+     */
     public ScoreManager() {
         this(Path.of("src/main/java/se/imperialpg/breakout/scores.txt"));
     }
 
+    /**
+     * Creates a new score manager with the specified score file path.
+     *
+     * @param scoreFilePath the path to the score file
+     */
     ScoreManager(Path scoreFilePath) {
         this.scoreFilePath = scoreFilePath;
         loadScores();
     }
 
+    /**
+     * Submits a new score entry with the given player name and score, and saves the
+     * scores to the file.
+     * 
+     * @param playerName the name of the player
+     * @param score      the score achieved
+     */
     public void submitScore(String playerName, int score) {
         scores.add(new ScoreEntry(playerName, score));
         SaveScores();
     }
 
+    /**
+     * Returns a list of the top scores, sorted in descending order and limited to
+     * the top 10 entries.
+     * 
+     * @return a list of the top score entries
+     */
     public List<ScoreEntry> getTopScores() {
         return scores.stream()
                 .sorted(Comparator.comparingInt(ScoreEntry::score).reversed())
@@ -36,6 +57,11 @@ public class ScoreManager {
                 .toList();
     }
 
+    /**
+     * Ensures that the score file exists, creating it if necessary.
+     * 
+     * @throws IOException if an I/O error occurs
+     */
     private void ensureScoreFileExists() throws IOException {
         Path parent = scoreFilePath.getParent();
         if (parent != null) {
@@ -46,6 +72,9 @@ public class ScoreManager {
         }
     }
 
+    /**
+     * Saves the current scores to the score file.
+     */
     public void SaveScores() {
         try {
             ensureScoreFileExists();
@@ -61,10 +90,16 @@ public class ScoreManager {
         }
     }
 
+    /**
+     * Resets the scores list.
+     */
     public void resetScores() {
         scores.clear();
     }
 
+    /**
+     * Loads the scores from the score file.
+     */
     public void loadScores() {
         try {
             ensureScoreFileExists();

@@ -3,7 +3,6 @@ package se.imperialpg.breakout.game;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Window;
@@ -229,45 +228,31 @@ public class Game extends JPanel implements Runnable, KeyListener {
     }
 
     /**
-     * renderObjectsAndHud + Gameovertexts
-     * TODO clean
+     * renderObjectsAndHud + Gameovertexts + Scoreprompt
      * 
      * @param graphics renderer to use
      */
     private void renderGameOver(Graphics2D graphics) {
-        // TODO remove this and place in highscore list somewher
+
         renderObjectsAndHud(graphics);
 
-        // GO text
-        graphics.setColor(Color.RED);
-        graphics.setFont(new Font("Arial", Font.BOLD, 48));
-        String text = "GAME OVER";
-        FontMetrics metrics = graphics.getFontMetrics();
-        // screen middle
-        graphics.drawString(text,
-                (gameProperties.windowProperties().width() - metrics.stringWidth(text)) / 2,
-                gameProperties.windowProperties().height() / 2);
+        int width = gameProperties.windowProperties().width();
+        int halfHeight = gameProperties.windowProperties().height() / 2;
 
-        graphics.setColor(Color.WHITE);
-        graphics.setFont(new Font("Arial", Font.PLAIN, 24));
+        TextDrawHelper.drawCenteredText(graphics, "GAME OVER", width,
+                halfHeight, Font.BOLD, 48, Color.RED);
+
         String scoreText = "Score: " + score;
-        metrics = graphics.getFontMetrics();
-        graphics.drawString(scoreText,
-                (gameProperties.windowProperties().width() - metrics.stringWidth(scoreText)) / 2,
-                gameProperties.windowProperties().height() / 2 + 40);
+        TextDrawHelper.drawCenteredText(graphics, scoreText, width,
+                halfHeight + 40, Font.PLAIN, 24);
 
         String nameText = "Your name: " + playerName;
-        metrics = graphics.getFontMetrics();
-        graphics.drawString(nameText,
-                (gameProperties.windowProperties().width() - metrics.stringWidth(nameText)) / 2,
-                gameProperties.windowProperties().height() / 2 + 75);
+        TextDrawHelper.drawCenteredText(graphics, nameText, width,
+                halfHeight + 75, Font.PLAIN, 24);
 
-        graphics.setFont(new Font("Arial", Font.PLAIN, 18));
         String inputPrompt = "Press Enter to submit, Esc for menu";
-        metrics = graphics.getFontMetrics();
-        graphics.drawString(inputPrompt,
-                (gameProperties.windowProperties().width() - metrics.stringWidth(inputPrompt)) / 2,
-                gameProperties.windowProperties().height() / 2 + 110);
+        TextDrawHelper.drawCenteredText(graphics, inputPrompt, width,
+                halfHeight + 110, Font.PLAIN, 18);
     }
 
     /**
@@ -280,32 +265,27 @@ public class Game extends JPanel implements Runnable, KeyListener {
         int width = getWidth();
         int height = getHeight();
 
-        graphics.setColor(Color.WHITE);
-        graphics.setFont(new Font("Arial", Font.BOLD, 40));
-        String title = "HIGH SCORES";
-        FontMetrics metrics = graphics.getFontMetrics();
-        graphics.drawString(title, (width - metrics.stringWidth(title)) / 2, height / 5);
+        TextDrawHelper.drawCenteredText(graphics, "HIGH SCORES", width, height / 5, Font.BOLD, 40);
 
-        graphics.setFont(new Font("Arial", Font.PLAIN, 20));
-        metrics = graphics.getFontMetrics();
         if (highScores.isEmpty()) {
             String emptyMessage = "No scores yet";
-            graphics.drawString(emptyMessage, (width - metrics.stringWidth(emptyMessage)) / 2, height / 2);
+            TextDrawHelper.drawCenteredText(graphics, emptyMessage, width, height / 2, Font.PLAIN, 20);
         } else {
             int firstEntryY = height / 3;
             int entrySpacing = 30;
             for (int i = 0; i < highScores.size(); i++) {
                 ScoreEntry entry = highScores.get(i);
-                String scoreText = (i + 1) + ".  " + entry.playerName() + "  -  " + entry.score();
-                graphics.drawString(scoreText, (width - metrics.stringWidth(scoreText)) / 2,
-                        firstEntryY + i * entrySpacing);
+
+                StringBuilder scoreText = new StringBuilder();
+                scoreText.append((i + 1)).append(".  ").append(entry.playerName()).append("  -  ")
+                        .append(entry.score());
+                TextDrawHelper.drawCenteredText(graphics, scoreText.toString(), width, firstEntryY + i * entrySpacing,
+                        Font.PLAIN, 20);
             }
         }
 
-        graphics.setFont(new Font("Arial", Font.PLAIN, 18));
         String prompt = "Press Esc to return to menu";
-        metrics = graphics.getFontMetrics();
-        graphics.drawString(prompt, (width - metrics.stringWidth(prompt)) / 2, height - 25);
+        TextDrawHelper.drawCenteredText(graphics, prompt, width, height - 25, Font.PLAIN, 18);
     }
 
     /**
@@ -327,11 +307,10 @@ public class Game extends JPanel implements Runnable, KeyListener {
      * @param graphics renderer to use
      */
     private void renderHud(Graphics2D graphics) {
-        graphics.setColor(Color.WHITE);
-        graphics.setFont(new Font("Arial", Font.BOLD, 18));
-        graphics.drawString("Score: " + score, 20, 30);
-        graphics.drawString("High Score: " + highScore, 20, 55);
-        graphics.drawString("Round: " + roundNumber, gameProperties.windowProperties().width() - 180, 55);
+        TextDrawHelper.drawText(graphics, "Score: " + score, 20, 30, Font.BOLD, 18);
+        TextDrawHelper.drawText(graphics, "High Score: " + highScore, 20, 55, Font.BOLD, 18);
+        TextDrawHelper.drawText(graphics, "Round: " + roundNumber,
+                gameProperties.windowProperties().width() - 180, 55, Font.BOLD, 18);
     }
 
     /**
