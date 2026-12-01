@@ -10,7 +10,23 @@ public class Block extends GameObject {
     public Block(double x, double y) {
         super(x, y, 80, 20);
     }
-    private final int life =1;
+    private int life =1;
+
+    public void hit() {
+        if (life >= 1) {
+            life = life -1;
+        }
+    }
+
+    public boolean isDestroyed() {
+        if (life == 0) {
+            return true;
+        } else return false;
+    }
+
+    public int getLife() {
+        return life;
+    }
 
     @Override
     public void initialize(Game game) {
@@ -23,7 +39,9 @@ public class Block extends GameObject {
 
     @Override
     public void render(Graphics2D graphics) {
-        graphics.setColor(Color.ORANGE);
-        graphics.fillRect((int) x, (int) y, width, height);
+        if (!isDestroyed()) {
+            graphics.setColor(Color.ORANGE);
+            graphics.fillRect((int) x, (int) y, width, height);
+        }
     }
 }
