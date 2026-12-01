@@ -12,8 +12,7 @@ public class ScoreManager {
     private ArrayList<ScoreEntry> scores = new ArrayList<>();
 
     public ScoreManager() {
-        // TODO test this
-        this.scoreFilePath = Path.of("main/java/se/imperialpg/breakout/scores.txt");
+        this(Path.of("src/main/java/se/imperialpg/breakout/scores.txt"));
     }
 
     ScoreManager(Path scoreFilePath) {
@@ -25,13 +24,26 @@ public class ScoreManager {
         SaveScores();
     }
 
+    private void ensureScoreFileExists() throws IOException {
+        Path parent = scoreFilePath.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+        if (!Files.exists(scoreFilePath)) {
+            Files.createFile(scoreFilePath);
+        }
+    }
+
     public void SaveScores() {
-        try (BufferedWriter writer = Files.newBufferedWriter(scoreFilePath)) {
-            for (ScoreEntry entry : scores) {
-                writer.write(entry.playerName() + "," + entry.score());
-                writer.newLine();
+        try {
+            ensureScoreFileExists();
+            try (BufferedWriter writer = Files.newBufferedWriter(scoreFilePath)) {
+                for (ScoreEntry entry : scores) {
+                    writer.write(entry.playerName() + "," + entry.score());
+                    writer.newLine();
+                }
+                writer.flush();
             }
-            writer.flush();
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -42,15 +54,18 @@ public class ScoreManager {
     }
 
     public void loadScores() {
-        try (BufferedReader reader = Files.newBufferedReader(scoreFilePath)) {
-            scores = new ArrayList<>();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                if (parts.length == 2) {
-                    String playerName = parts[0];
-                    int score = Integer.parseInt(parts[1]);
-                    scores.add(new ScoreEntry(playerName, score));
+        try {
+            ensureScoreFileExists();
+            try (BufferedReader reader = Files.newBufferedReader(scoreFilePath)) {
+                scores = new ArrayList<>();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    String[] parts = line.split(",");
+                    if (parts.length == 2) {
+                        String playerName = parts[0];
+                        int score = Integer.parseInt(parts[1]);
+                        scores.add(new ScoreEntry(playerName, score));
+                    }
                 }
             }
         } catch (IOException e) {
