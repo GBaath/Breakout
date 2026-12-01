@@ -2,6 +2,7 @@ package se.imperialpg.breakout.entity;
 
 import se.imperialpg.breakout.game.Game;
 import se.imperialpg.breakout.game.GameObject;
+import se.imperialpg.breakout.game.GameProperties;
 import se.imperialpg.breakout.game.InputReceiver;
 import se.imperialpg.breakout.game.BallCollider;
 
@@ -41,13 +42,21 @@ public class Paddle extends GameObject implements InputReceiver, BallCollider {
     }
 
     /**
-     * Updates the paddle's position based on the current movement input.
-     * <p>
-     * The paddle moves at its normal speed or boosted speed depending on
-     * whether the speed boost is active. Its movement is restricted to
-     * the horizontal boundaries of the game window.
+     * Constructs a new paddle at the specified position.
+     * With dimensions specified in {@link GameProperties.DifficultyProperties}
      *
-     * @param deltaTime the time elapsed since the previous update, in seconds
+     * @param x                    the initial horizontal position of the paddle
+     * @param y                    the initial vertical position of the paddle
+     * @param difficultyProperties the width of the paddle
+     */
+    public Paddle(double x, double y, GameProperties.DifficultyProperties difficultyProperties) {
+        super(x, y, difficultyProperties.paddleSize(), 16);
+    }
+
+    /**
+     * Initializes the paddle with the supplied game instance.
+     *
+     * @param game the game that owns this paddle
      */
     @Override
     public void initialize(Game game) {
@@ -61,7 +70,8 @@ public class Paddle extends GameObject implements InputReceiver, BallCollider {
      * whether the speed boost is active. Its movement is restricted to
      * the horizontal boundaries of the game window.
      *
-     * @param deltaTime the time elapsed since the previous update, in milli seconds
+     * @param deltaTimeMillis the time elapsed since the previous update, in
+     *                        milliseconds
      */
     @Override
     public void update(double deltaTimeMillis) {
@@ -109,9 +119,17 @@ public class Paddle extends GameObject implements InputReceiver, BallCollider {
     }
 
     /**
-     * Returns the x position of the Paddle
-     * 
-     * @return this.x
+     * Handles a ball collision with the paddle.
+     */
+    @Override
+    public void onHit() {
+        BallCollider.super.onHit();
+    }
+
+    /**
+     * Returns the paddle's horizontal position.
+     *
+     * @return the current x-coordinate of the paddle
      */
     public double getXPosition() {
         return this.x;
