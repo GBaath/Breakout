@@ -21,11 +21,13 @@ import se.imperialpg.breakout.level.Level;
 
 public class Game extends JPanel implements Runnable, KeyListener {
 
-    private final GameProperties gameProperties;
     private final List<GameObject> objects = new ArrayList<>();
     private final CollisionHelper collisionHelper = new CollisionHelper(this);
+    private final GameProperties gameProperties = new GameProperties(
+            new GameProperties.WindowProperties(800, 600, 60),
+            new GameProperties.DifficultyProperties(100, 300, 3, 8));
 
-    private final Level level = new Level();
+    private final Level level = new Level(gameProperties.windowProperties());
     private final Menu menu = new Menu();
     protected Ball ball;
     private volatile boolean running;
@@ -46,9 +48,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     public Game() {
         // window settings
-        gameProperties = new GameProperties(
-                new GameProperties.WindowProperties(800, 600, 60),
-                new GameProperties.DifficultyProperties(100, 300, 3, 8));
+
         setPreferredSize(new Dimension(
                 gameProperties.windowProperties().width(),
                 gameProperties.windowProperties().height()));
@@ -78,9 +78,9 @@ public class Game extends JPanel implements Runnable, KeyListener {
         objects.clear();
         gameState = GameState.Game;
         score = 0;
-        addGameObject(new Paddle(350, 550));
+        addGameObject(new Paddle(350, 550, gameProperties.difficultyProperties()));
         ball = (Ball) addGameObject(new Ball(390, 530));
-
+        level.initialize(this, gameProperties.difficultyProperties());
     }
 
     /**
