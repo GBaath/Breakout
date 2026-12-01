@@ -5,12 +5,12 @@ import se.imperialpg.breakout.entity.Ball;
 import java.util.List;
 
 public class CollisionHelper {
-    private Ball ball;
-    private Game game;
+    private static final int TOP_UI_CLEARANCE = 70;
+
+    private final Game game;
 
     public CollisionHelper(Game game) {
         this.game = game;
-        ball = game.getBall();
     }
 
     /**
@@ -20,6 +20,7 @@ public class CollisionHelper {
      * @param gameProperties game properties for colliding with edge screen
      */
     public void checkBallIntersections(List<GameObject> objects, GameProperties gameProperties) {
+        Ball ball = game.getBall();
         if (ball == null) {
             return;
         }
@@ -34,12 +35,12 @@ public class CollisionHelper {
         // check game edge cords
         int screenWidth = gameProperties.windowProperties().width();
         int screenHeight = gameProperties.windowProperties().height();
-        checkIntersection(ball, 0, 0, screenWidth, 1);
-        checkIntersection(ball, 0, 0, 1, screenHeight);
-        checkIntersection(ball, screenWidth - 1, 0, 1, screenHeight);
+        checkIntersection(ball, 0, TOP_UI_CLEARANCE, screenWidth, 1);
+        checkIntersection(ball, 0, TOP_UI_CLEARANCE, 1, screenHeight - TOP_UI_CLEARANCE);
+        checkIntersection(ball, screenWidth - 1, TOP_UI_CLEARANCE, 1,
+                screenHeight - TOP_UI_CLEARANCE);
 
-        // bottom edge calls gameover
-        if (checkIntersection(ball, 0, screenHeight - 1, screenWidth, 1)) {
+        if (ball.y + ball.height >= screenHeight) {
             game.endGame();
         }
     }

@@ -10,7 +10,6 @@ public class Ball extends GameObject {
 
     private double velocityX;
     private double velocityY;
-    private Game game;
 
     public double getVelocityX() {
         return velocityX;
@@ -36,26 +35,12 @@ public class Ball extends GameObject {
 
     @Override
     public void initialize(Game game) {
-        this.game = game;
     }
 
     @Override
     public void update(double deltaTime) {
         x = x + velocityX;
         y = y + velocityY;
-        if (x <= 0) {
-            bounceX();
-        }
-        if (x >= 800) {
-            bounceX();
-        }
-        if (y <= 0) {
-            y = 0;
-            bounceY();
-        }
-        if (y >= 600) {
-            game.endGame();
-        }
 
         // TODO replace with collisionhelper
         // for (GameObject object: game.getObjects()) {
@@ -83,7 +68,22 @@ public class Ball extends GameObject {
      * @param y ycord of intersection
      */
     public void onIntersection(double x, double y) {
-        // TODO implement intersection logic
+        // wall bounce
+        double centerX = this.x + width / 2.0;
+        double centerY = this.y + height / 2.0;
+
+        // calculate offset from center of ball to intersection point
+        double offsetX = x - centerX;
+        double offsetY = y - centerY;
+
+        // determine if we should bounce x or y based on offset and velocity
+        if (Math.abs(offsetX) / width > Math.abs(offsetY) / height) {
+            if (offsetX * velocityX > 0) {
+                bounceX();
+            }
+        } else if (offsetY * velocityY > 0) {
+            bounceY();
+        }
     }
 
     @Override
