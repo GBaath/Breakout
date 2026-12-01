@@ -1,32 +1,33 @@
 package se.imperialpg.breakout.game;
 
-import se.imperialpg.breakout.entity.Ball;
-import se.imperialpg.breakout.entity.Paddle;
-import se.imperialpg.breakout.level.Level;
-
-import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
-import java.awt.Window;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Window;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+
+import se.imperialpg.breakout.entity.Ball;
+import se.imperialpg.breakout.entity.Paddle;
+import se.imperialpg.breakout.level.Level;
+
 public class Game extends JPanel implements Runnable, KeyListener {
 
     private final GameProperties gameProperties;
     private final List<GameObject> objects = new ArrayList<>();
-    private final CollisionHelper collisionHelper = new CollisionHelper();
+    private final CollisionHelper collisionHelper = new CollisionHelper(this);
 
     private final Level level = new Level();
     private final Menu menu = new Menu();
-    private final Ball ball;
+    protected Ball ball;
     private volatile boolean running;
     private volatile GameState gameState = GameState.Menu; // start in menu
 
@@ -78,7 +79,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
         gameState = GameState.Game;
         score = 0;
         addGameObject(new Paddle(350, 550));
-        ball = addGameObject(new Ball(390, 530));
+        ball = (Ball) addGameObject(new Ball(390, 530));
 
     }
 
@@ -95,9 +96,10 @@ public class Game extends JPanel implements Runnable, KeyListener {
      *
      * @param object the new gameobject to add
      */
-    public void addGameObject(GameObject object) {
+    public GameObject addGameObject(GameObject object) {
         objects.add(object);
         object.initialize(this);
+        return object;
     }
 
     /**
@@ -168,7 +170,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
         for (GameObject object : objects) {
             object.update(gameProperties.deltaTime());
         }
-        collisionHelper.checkBallIntersections(objects, gameProperties, this);
+        collisionHelper.checkBallIntersections(objects, gameProperties);
     }
 
     private void updateGameOver() {

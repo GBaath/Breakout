@@ -57,21 +57,33 @@ public class Ball extends GameObject {
             game.endGame();
         }
 
-        for (GameObject object: game.getObjects()) {
-            if (object instanceof Block block) {
-                checkBlockCollision(block);
-            }
-        }
+        // TODO replace with collisionhelper
+        // for (GameObject object: game.getObjects()) {
+        // if (object instanceof Block block) {
+        // checkBlockCollision(block);
+        // }
+        // }
     }
 
+    /**
+     * @deprecated use CollisionHelper instead
+     * @param block
+     */
     public void checkBlockCollision(Block block) {
-        if (block.isDestroyed() == false && intersects(block) ) {
-                bounceY();
-                block.hit();
-        }
+        // if (block.isDestroyed() == false && intersects(block) ) {
+        // bounceY();
+        // block.hit();
+        // }
     }
 
+    /**
+     * called when ball intersects with other object
+     * 
+     * @param x xcord of intersection
+     * @param y ycord of intersection
+     */
     public void onIntersection(double x, double y) {
+        // TODO implement intersection logic
     }
 
     @Override
@@ -80,4 +92,3 @@ public class Ball extends GameObject {
         graphics.fillOval((int) x, (int) y, width, height);
     }
 }
-
