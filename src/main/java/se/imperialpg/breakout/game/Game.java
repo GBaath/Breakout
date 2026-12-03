@@ -20,6 +20,11 @@ import se.imperialpg.breakout.game.gamestate.GameOver;
 import se.imperialpg.breakout.game.gamestate.Menu;
 import se.imperialpg.breakout.game.gamestate.ScoreList;
 import se.imperialpg.breakout.level.Level;
+import se.imperialpg.breakout.util.CollisionHelper;
+import se.imperialpg.breakout.util.InputReceiver;
+import se.imperialpg.breakout.util.ScoreEntry;
+import se.imperialpg.breakout.util.ScoreManager;
+import se.imperialpg.breakout.util.TextDrawHelper;
 
 public class Game extends JPanel implements Runnable, KeyListener {
 

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import se.imperialpg.breakout.entity.Ball;
 import se.imperialpg.breakout.entity.Block;
 import se.imperialpg.breakout.entity.Paddle;
+import se.imperialpg.breakout.util.CollisionHelper;
 
 class CollisionHelperTest {
     private final TrackingGame game = new TrackingGame();

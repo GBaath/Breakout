@@ -1,6 +1,9 @@
-package se.imperialpg.breakout.game;
+package se.imperialpg.breakout.util;
 
 import se.imperialpg.breakout.entity.Ball;
+import se.imperialpg.breakout.game.Game;
+import se.imperialpg.breakout.game.GameObject;
+import se.imperialpg.breakout.game.GameProperties;
 
 import java.util.List;
 
@@ -40,7 +43,7 @@ public class CollisionHelper {
         checkIntersection(ball, screenWidth - 1, TOP_UI_CLEARANCE, 1,
                 screenHeight - TOP_UI_CLEARANCE);
 
-        if (ball.y + ball.height >= screenHeight) {
+        if (ball.getY() + ball.getHeight() >= screenHeight) {
             game.endGame();
         }
     }
@@ -53,7 +56,7 @@ public class CollisionHelper {
      * @return ball is intersecting
      */
     private boolean checkIntersection(Ball ball, GameObject other) {
-        return checkIntersection(ball, other.x, other.y, other.width, other.height);
+        return checkIntersection(ball, other.getX(), other.getY(), other.getWidth(), other.getHeight());
     }
 
     /**
@@ -69,18 +72,18 @@ public class CollisionHelper {
     private boolean checkIntersection(Ball ball, double x, double y, int width, int height) {
 
         // is ball within any bounds of coords?
-        if (ball.x >= x + width
-                || ball.x + ball.width <= x
-                || ball.y >= y + height
-                || ball.y + ball.height <= y) {
+        if (ball.getX() >= x + width
+                || ball.getX() + ball.getWidth() <= x
+                || ball.getY() >= y + height
+                || ball.getY() + ball.getHeight() <= y) {
             return false;
         }
 
         // calculate intersection points
-        double intersectionLeft = Math.max(ball.x, x);
-        double intersectionRight = Math.min(ball.x + ball.width, x + width);
-        double intersectionTop = Math.max(ball.y, y);
-        double intersectionBottom = Math.min(ball.y + ball.height, y + height);
+        double intersectionLeft = Math.max(ball.getX(), x);
+        double intersectionRight = Math.min(ball.getX() + ball.getWidth(), x + width);
+        double intersectionTop = Math.max(ball.getY(), y);
+        double intersectionBottom = Math.min(ball.getY() + ball.getHeight(), y + height);
 
         // call ball function for bounce etc.
         ball.onIntersection(

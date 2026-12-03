@@ -5,8 +5,8 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 
-import se.imperialpg.breakout.game.InputReceiver;
-import se.imperialpg.breakout.game.TextDrawHelper;
+import se.imperialpg.breakout.util.InputReceiver;
+import se.imperialpg.breakout.util.TextDrawHelper;
 
 public final class GameOver implements InputReceiver {
     public enum ActionCallback {

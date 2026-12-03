@@ -15,6 +15,22 @@ public abstract class GameObject {
         this.height = height;
     }
 
+    public double getX() {
+        return x;
+    }
+
+    public double getY() {
+        return y;
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
+    }
+
     public abstract void initialize(Game game);
 
     /**

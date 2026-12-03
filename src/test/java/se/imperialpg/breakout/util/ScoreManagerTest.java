@@ -1,4 +1,4 @@
-package se.imperialpg.breakout.game;
+package se.imperialpg.breakout.util;
 
 import java.io.IOException;
 import java.nio.file.Files;

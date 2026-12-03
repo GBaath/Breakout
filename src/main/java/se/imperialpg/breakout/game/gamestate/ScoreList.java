@@ -4,8 +4,8 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.util.List;
 
-import se.imperialpg.breakout.game.ScoreEntry;
-import se.imperialpg.breakout.game.TextDrawHelper;
+import se.imperialpg.breakout.util.ScoreEntry;
+import se.imperialpg.breakout.util.TextDrawHelper;
 
 public final class ScoreList {
 
