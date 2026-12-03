@@ -1,6 +1,8 @@
 package se.imperialpg.breakout.level;
 
 import java.awt.Graphics2D;
+import java.util.ArrayList;
+import java.util.List;
 
 import se.imperialpg.breakout.entity.Block;
 import se.imperialpg.breakout.game.Game;
@@ -14,6 +16,8 @@ import se.imperialpg.breakout.game.GameProperties;
  */
 public class Level extends GameObject {
 
+    private List<Block> blocks = new ArrayList<>();
+
     /**
      * Creates a level with the default game dimensions.
      */
@@ -24,7 +28,7 @@ public class Level extends GameObject {
     /**
      * Creates a level using the window dimensions from the game properties.
      *
-     * @param gameProperties the properties containing the window dimensions
+     * @param windowProperties the properties containing the window dimensions
      */
     public Level(GameProperties.WindowProperties windowProperties) {
         super(0, 0, windowProperties.width(), windowProperties.height());
@@ -39,7 +43,22 @@ public class Level extends GameObject {
     public void initialize(Game game, GameProperties.DifficultyProperties difficultyProperties) {
         for (int row = 0; row < difficultyProperties.blockRows(); row++) {
             for (int column = 0; column < difficultyProperties.blockColumns(); column++) {
-                game.addGameObject(new Block(40 + column * 90, 90 + row * 30));
+                int blockHP;
+
+                switch (row) {
+                    case 0 -> {
+                        blockHP = 4;
+                    }
+                    case 1 -> {
+                        blockHP = 2;
+                    }
+                    default -> {
+                        blockHP = 1;
+                    }
+                }
+                Block block = new Block(40 + column * 90, 90 + row * 30, blockHP);
+                blocks.add(block);
+                game.addGameObject(block);
             }
         }
     }
@@ -81,5 +100,14 @@ public class Level extends GameObject {
      */
     @Override
     public void update(double deltaTime) {
+    }
+
+    /**
+     * Returns the blocks currently contained by this level.
+     *
+     * @return a copy of the levels List of Blocks
+     */
+    public List<Block> getBlocks() {
+        return List.copyOf(blocks);
     }
 }

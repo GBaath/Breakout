@@ -49,7 +49,7 @@ public class PaddleTest {
         moveRightAltKeyPressed = createKeyEvent(moveRightAltKey);
         boostKeyPressed = createKeyEvent(boostKey);
 
-        initialXPos = paddle.getXPosition();
+        initialXPos = paddle.getX();
     }
 
     private KeyEvent createKeyEvent(int keyCode) {
@@ -65,42 +65,42 @@ public class PaddleTest {
     @Test
     void paddleGivenNoInputDoesNotMove() {
         paddle.update(DELTA_TIME);
-        assertEquals(initialXPos, paddle.getXPosition(), 0.001);
+        assertEquals(initialXPos, paddle.getX(), 0.001);
     }
 
     @Test
     void paddleMovesLeftWhenLeftKeyIsPressed() {
         paddle.receiveInput(moveLeftKeyPressed);
         paddle.update(DELTA_TIME);
-        assertTrue(initialXPos > paddle.getXPosition());
+        assertTrue(initialXPos > paddle.getX());
     }
 
     @Test
     void paddleMovesLeftWhenLeftAltKeyIsPressed() {
         paddle.receiveInput(moveLeftAltKeyPressed);
         paddle.update(DELTA_TIME);
-        assertTrue(initialXPos > paddle.getXPosition());
+        assertTrue(initialXPos > paddle.getX());
     }
 
     @Test
     void paddleMovesRightWhenRightKeyIsPressed() {
         paddle.receiveInput(moveRightKeyPressed);
         paddle.update(DELTA_TIME);
-        assertTrue(initialXPos < paddle.getXPosition());
+        assertTrue(initialXPos < paddle.getX());
     }
 
     @Test
     void paddleMovesRightWhenRightAltKeyIsPressed() {
         paddle.receiveInput(moveRightAltKeyPressed);
         paddle.update(DELTA_TIME);
-        assertTrue(initialXPos < paddle.getXPosition());
+        assertTrue(initialXPos < paddle.getX());
     }
 
     @Test
     void paddleShouldMoveFourPointEightPixelsInOneFrameWhenSpeedIsDefault() {
         paddle.receiveInput(moveLeftKeyPressed);
         paddle.update(DELTA_TIME);
-        double endXPos = paddle.getXPosition();
+        double endXPos = paddle.getX();
         assertEquals(4.8, initialXPos - endXPos, 0.001);
     }
 
@@ -108,28 +108,28 @@ public class PaddleTest {
     void paddleShouldMove300PixelsInOneSecond() {
         paddle.receiveInput(moveLeftKeyPressed);
         paddle.update(1000);
-        assertEquals(initialXPos - SPEED, paddle.getXPosition(), 0.001);
+        assertEquals(initialXPos - SPEED, paddle.getX(), 0.001);
     }
 
-    @Test
-    void paddleShouldMove85PercentFurtherWhenBoosting() {
-        paddle.receiveInput(moveLeftKeyPressed);
-        paddle.update(DELTA_TIME);
+        @Test
+        void paddleShouldMove85PercentFurtherWhenBoosting() {
+            paddle.receiveInput(moveLeftKeyPressed);
+            paddle.update(DELTA_TIME);
 
-        double nonBoostEndX = paddle.getXPosition();
-        double nonBoostedDistanceInPixels = initialXPos - nonBoostEndX;
+            double nonBoostEndX = paddle.getX();
+            double nonBoostedDistanceInPixels = initialXPos - nonBoostEndX;
 
-        // Reset Paddle position
-        paddle.resetXPosition();
+            // Reset Paddle position
+            paddle.resetXPosition();
 
-        // Give Paddle Boost and MoveLeft input before updating
-        paddle.receiveInput(moveLeftKeyPressed);
-        paddle.receiveInput(boostKeyPressed);
-        paddle.update(DELTA_TIME);
+            // Give Paddle Boost and MoveLeft input before updating
+            paddle.receiveInput(moveLeftKeyPressed);
+            paddle.receiveInput(boostKeyPressed);
+            paddle.update(DELTA_TIME);
 
-        double boostEndX = paddle.getXPosition();
-        double boostedDistanceInPixels = initialXPos - boostEndX;
+            double boostEndX = paddle.getX();
+            double boostedDistanceInPixels = initialXPos - boostEndX;
 
-        assertEquals(SPEEDBOOST, (boostedDistanceInPixels / nonBoostedDistanceInPixels), 0.001);
-    }
+            assertEquals(SPEEDBOOST, (boostedDistanceInPixels / nonBoostedDistanceInPixels), 0.001);
+        }
 }
