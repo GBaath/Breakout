@@ -1,11 +1,10 @@
 package se.imperialpg.breakout.game;
 
-import org.junit.jupiter.api.Test;
-
 import java.awt.Graphics2D;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 class GameObjectTest {
 

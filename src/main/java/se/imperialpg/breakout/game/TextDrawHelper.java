@@ -6,10 +6,24 @@ import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 
 final class TextDrawHelper {
-    private static final String DEFAULT_FONT_FAMILY = "Arial";
+    private static final String DEFAULT_FONT_FAMILY = "MonoSpaced";
     private static final Color DEFAULT_COLOR = Color.WHITE;
 
     private TextDrawHelper() {
+    }
+
+    /**
+     * Draws text on the given graphics context at the specified coordinates with
+     * the specified size.
+     * 
+     * @param graphics renderer to use
+     * @param text     text to draw
+     * @param x        x-coordinate
+     * @param y        y-coordinate
+     * @param size     font size
+     */
+    static void drawText(Graphics2D graphics, String text, int x, int y, int size) {
+        drawText(graphics, text, x, y, Font.PLAIN, size, DEFAULT_COLOR);
     }
 
     /**
