@@ -68,4 +68,21 @@ class BallTest {
         assertEquals(100.0, ball.getX());
         assertEquals(100.0, ball.getY());
     }
+    @Test
+    void negativeSpeedThrowsException() {
+        var invalidDifficulty =
+                new GameProperties.DifficultyProperties(100, -300, 3, 8);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new Ball(100, 100, invalidDifficulty));
+    }
+
+    @Test
+    void zeroSpeedThrowsException() {
+        var invalidDifficulty =
+                new GameProperties.DifficultyProperties(100, 0, 3, 8);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new Ball(100, 100, invalidDifficulty));
+    }
 }

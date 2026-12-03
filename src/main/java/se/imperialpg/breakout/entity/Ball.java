@@ -38,6 +38,10 @@ public class Ball extends GameObject {
 
         double speed = difficultyProperties.ballSpeed();
 
+        if (speed <= 0) {
+            throw new IllegalArgumentException("Ball speed must be positive");
+        }
+
         velocityX = speed / Math.sqrt(2);
         velocityY = -speed / Math.sqrt(2);
     }
