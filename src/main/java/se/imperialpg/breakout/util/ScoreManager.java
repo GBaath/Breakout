@@ -3,6 +3,7 @@ package se.imperialpg.breakout.util;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -19,7 +20,17 @@ public class ScoreManager {
      * Creates a new score manager with the default score file path.
      */
     public ScoreManager() {
-        this(Path.of("src/main/java/se/imperialpg/breakout/scores.txt"));
+        this(defaultScoreFilePath());
+    }
+
+    // add a static method to get the default score file path based on the operating
+    // system
+    static Path defaultScoreFilePath() {
+        String appData = System.getenv("APPDATA");
+        Path appDataDirectory = appData == null || appData.isBlank()
+                ? Path.of(System.getProperty("user.home"), ".breakout")
+                : Path.of(appData, "Breakout");
+        return appDataDirectory.resolve("scores.txt");
     }
 
     /**
@@ -68,7 +79,13 @@ public class ScoreManager {
             Files.createDirectories(parent);
         }
         if (!Files.exists(scoreFilePath)) {
-            Files.createFile(scoreFilePath);
+            try (InputStream initialScores = ScoreManager.class.getResourceAsStream("/scores.txt")) {
+                if (initialScores == null) {
+                    Files.createFile(scoreFilePath);
+                } else {
+                    Files.copy(initialScores, scoreFilePath);
+                }
+            }
         }
     }
 

@@ -14,6 +14,16 @@ class ScoreManagerTest {
     Path tempDir;
 
     @Test
+    void defaultScoreFileIsStoredInPerUserAppDataDirectory() {
+        String appData = System.getenv("APPDATA");
+        Path appDataDirectory = appData == null || appData.isBlank()
+                ? Path.of(System.getProperty("user.home"), ".breakout")
+                : Path.of(appData, "Breakout");
+
+        assertEquals(appDataDirectory.resolve("scores.txt"), ScoreManager.defaultScoreFilePath());
+    }
+
+    @Test
     void submitScoreAndSaveScoresWriteSubmittedEntries() throws IOException {
         Path scoreFile = tempDir.resolve("scores.txt");
         ScoreManager scoreManager = new ScoreManager(scoreFile);
