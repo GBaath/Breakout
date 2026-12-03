@@ -88,7 +88,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
         gameState = GameState.Game;
         score = 0;
         addGameObject(new Paddle(350, 550, gameProperties.difficultyProperties()));
-        ball = (Ball) addGameObject(new Ball(390, 530));
+        ball = (Ball) addGameObject(new Ball(390, 530, gameProperties.difficultyProperties()));
         level.initialize(this, gameProperties.difficultyProperties());
     }
 

@@ -5,6 +5,7 @@ import se.imperialpg.breakout.game.GameObject;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import se.imperialpg.breakout.game.GameProperties;
 
 public class Ball extends GameObject {
 
@@ -28,9 +29,17 @@ public class Ball extends GameObject {
     }
 
     public Ball(double x, double y) {
+        this(x, y, new GameProperties.DifficultyProperties(100, 300, 3, 8));
+    }
+
+    public Ball(double x, double y,
+                GameProperties.DifficultyProperties difficultyProperties) {
         super(x, y, 16, 16);
-        velocityY = -1;
-        velocityX = 1;
+
+        double speed = difficultyProperties.ballSpeed();
+
+        velocityX = speed / Math.sqrt(2);
+        velocityY = -speed / Math.sqrt(2);
     }
 
     @Override
@@ -39,28 +48,9 @@ public class Ball extends GameObject {
 
     @Override
     public void update(double deltaTime) {
-        x = x + velocityX;
-        y = y + velocityY;
-
-        // TODO replace with collisionhelper
-        // for (GameObject object: game.getObjects()) {
-        // if (object instanceof Block block) {
-        // checkBlockCollision(block);
-        // }
-        // }
+        x = x + velocityX * (deltaTime / 1000.0);
+        y = y + velocityY * (deltaTime / 1000.0);
     }
-
-    /**
-     * @deprecated use CollisionHelper instead
-     * @param block
-     */
-    public void checkBlockCollision(Block block) {
-        // if (block.isDestroyed() == false && intersects(block) ) {
-        // bounceY();
-        // block.hit();
-        // }
-    }
-
     /**
      * called when ball intersects with other object
      * 
