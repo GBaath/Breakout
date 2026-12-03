@@ -1,4 +1,4 @@
-package se.imperialpg.breakout.game;
+package se.imperialpg.breakout.game.gamestate;
 
 import java.awt.Canvas;
 import java.awt.event.KeyEvent;

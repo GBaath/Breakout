@@ -1,9 +1,12 @@
-package se.imperialpg.breakout.game;
+package se.imperialpg.breakout.game.gamestate;
 
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
+
+import se.imperialpg.breakout.game.InputReceiver;
+import se.imperialpg.breakout.game.TextDrawHelper;
 
 /**
  * Class for rendering and selection game state options

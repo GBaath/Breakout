@@ -5,7 +5,7 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 
-final class TextDrawHelper {
+public final class TextDrawHelper {
     private static final String DEFAULT_FONT_FAMILY = "MonoSpaced";
     private static final Color DEFAULT_COLOR = Color.WHITE;
 
@@ -22,7 +22,7 @@ final class TextDrawHelper {
      * @param y        y-coordinate
      * @param size     font size
      */
-    static void drawText(Graphics2D graphics, String text, int x, int y, int size) {
+    public static void drawText(Graphics2D graphics, String text, int x, int y, int size) {
         drawText(graphics, text, x, y, Font.PLAIN, size, DEFAULT_COLOR);
     }
 
@@ -37,7 +37,7 @@ final class TextDrawHelper {
      * @param style    font style (e.g., Font.PLAIN, Font.BOLD)
      * @param size     font size
      */
-    static void drawText(Graphics2D graphics, String text, int x, int y, int style, int size) {
+    public static void drawText(Graphics2D graphics, String text, int x, int y, int style, int size) {
         drawText(graphics, text, x, y, style, size, DEFAULT_COLOR);
     }
 
@@ -54,7 +54,7 @@ final class TextDrawHelper {
      * @param style     font style (e.g., Font.PLAIN, Font.BOLD)
      * @param size      font size
      */
-    static void drawCenteredText(Graphics2D graphics, String text, int areaWidth, int y, int style, int size) {
+    public static void drawCenteredText(Graphics2D graphics, String text, int areaWidth, int y, int style, int size) {
         drawCenteredText(graphics, text, areaWidth, y, style, size, DEFAULT_COLOR);
     }
 
@@ -71,7 +71,7 @@ final class TextDrawHelper {
      * @param size      font size
      * @param color     color of the text
      */
-    static void drawCenteredText(Graphics2D graphics, String text, int areaWidth, int y, int style, int size,
+    public static void drawCenteredText(Graphics2D graphics, String text, int areaWidth, int y, int style, int size,
             Color color) {
         graphics.setColor(color);
         graphics.setFont(new Font(DEFAULT_FONT_FAMILY, style, size));

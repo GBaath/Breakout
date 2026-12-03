@@ -16,6 +16,9 @@ import javax.swing.SwingUtilities;
 
 import se.imperialpg.breakout.entity.Ball;
 import se.imperialpg.breakout.entity.Paddle;
+import se.imperialpg.breakout.game.gamestate.GameOver;
+import se.imperialpg.breakout.game.gamestate.Menu;
+import se.imperialpg.breakout.game.gamestate.ScoreList;
 import se.imperialpg.breakout.level.Level;
 
 public class Game extends JPanel implements Runnable, KeyListener {
@@ -30,14 +33,14 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     private final Level level = new Level(gameProperties.windowProperties());
     private final Menu menu = new Menu();
+    private final GameOver gameOver = new GameOver();
+    private final ScoreList scoreList = new ScoreList();
     protected Ball ball;
     private volatile boolean running;
     private volatile GameState gameState = GameState.Menu; // start in menu
 
-    // score things to extract later
     private int score;
     private int highScore;
-    private String playerName = "";
     private int roundNumber = 1;
 
     private enum GameState {
@@ -89,7 +92,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
      */
     public void endGame() {
         gameState = GameState.GameOver;
-        playerName = "";
+        gameOver.reset();
         objects.clear();
     }
 
@@ -227,65 +230,14 @@ public class Game extends JPanel implements Runnable, KeyListener {
         renderObjectsAndHud(graphics);
     }
 
-    /**
-     * renderObjectsAndHud + Gameovertexts + Scoreprompt
-     * 
-     * @param graphics renderer to use
-     */
     private void renderGameOver(Graphics2D graphics) {
-
         renderObjectsAndHud(graphics);
-
-        int width = gameProperties.windowProperties().width();
-        int halfHeight = gameProperties.windowProperties().height() / 2;
-
-        TextDrawHelper.drawCenteredText(graphics, "GAME OVER", width,
-                halfHeight, Font.BOLD, 48, Color.RED);
-
-        String scoreText = "Score: " + score;
-        TextDrawHelper.drawCenteredText(graphics, scoreText, width,
-                halfHeight + 40, Font.PLAIN, 24);
-
-        String nameText = "Your name: " + playerName;
-        TextDrawHelper.drawCenteredText(graphics, nameText, width,
-                halfHeight + 75, Font.PLAIN, 24);
-
-        String inputPrompt = "Press Enter to submit, Esc for menu";
-        TextDrawHelper.drawCenteredText(graphics, inputPrompt, width,
-                halfHeight + 110, Font.PLAIN, 18);
+        gameOver.render(graphics, gameProperties.windowProperties().width(),
+                gameProperties.windowProperties().height(), score);
     }
 
-    /**
-     * bridge to game.RenderScorelist
-     * TODO clean
-     * 
-     * @param graphics renderer to use
-     */
     private void renderScoreList(Graphics2D graphics) {
-        int width = getWidth();
-        int height = getHeight();
-
-        TextDrawHelper.drawCenteredText(graphics, "HIGH SCORES", width, height / 5, Font.BOLD, 40);
-
-        if (highScores.isEmpty()) {
-            String emptyMessage = "No scores yet";
-            TextDrawHelper.drawCenteredText(graphics, emptyMessage, width, height / 2, Font.PLAIN, 20);
-        } else {
-            int firstEntryY = height / 3;
-            int entrySpacing = 30;
-            for (int i = 0; i < highScores.size(); i++) {
-                ScoreEntry entry = highScores.get(i);
-
-                StringBuilder scoreText = new StringBuilder();
-                scoreText.append((i + 1)).append(".  ").append(entry.playerName()).append("  -  ")
-                        .append(entry.score());
-                TextDrawHelper.drawCenteredText(graphics, scoreText.toString(), width, firstEntryY + i * entrySpacing,
-                        Font.PLAIN, 20);
-            }
-        }
-
-        String prompt = "Press Esc to return to menu";
-        TextDrawHelper.drawCenteredText(graphics, prompt, width, height - 25, Font.PLAIN, 18);
+        scoreList.render(graphics, getWidth(), getHeight(), highScores);
     }
 
     /**
@@ -333,20 +285,31 @@ public class Game extends JPanel implements Runnable, KeyListener {
     }
 
     /**
+     * send input to menu class
+     * 
+     * @param event event to send
+     */
+    private void handleMenuInput(KeyEvent event) {
+        menu.receiveInput(event);
+    }
+
+    /**
      * Restart the game, submit the score, or return to the menu.
      */
     private void handleGameOverInput(KeyEvent event) {
-        /*
-         * if (event.getKeyCode() == KeyEvent.VK_R) {
-         * // initializeGame();
-         * } else
-         */
-        if (event.getKeyCode() == KeyEvent.VK_ESCAPE) {
+        gameOver.receiveInput(event);
+        var action = gameOver.consumeAction();
+
+        if (action == GameOver.ActionCallback.RETURN_TO_MENU) {
             gameState = GameState.Menu;
-        } else if (event.getKeyCode() == KeyEvent.VK_BACK_SPACE && !playerName.isEmpty()) {
-            playerName = playerName.substring(0, playerName.length() - 1);
-        } else if (event.getKeyCode() == KeyEvent.VK_ENTER && !playerName.isBlank()) {
-            scoreManager.submitScore(playerName, score);
+        } else if (action == GameOver.ActionCallback.SUBMIT_SCORE) {
+            scoreManager.submitScore(gameOver.playerName(), score);
+            gameState = GameState.Menu;
+        }
+    }
+
+    private void handleScoreListInput(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.VK_ESCAPE) {
             gameState = GameState.Menu;
         }
     }
@@ -366,21 +329,6 @@ public class Game extends JPanel implements Runnable, KeyListener {
         }
     }
 
-    /**
-     * send input to menu class
-     * 
-     * @param event event to send
-     */
-    private void handleMenuInput(KeyEvent event) {
-        menu.receiveInput(event);
-    }
-
-    private void handleScoreListInput(KeyEvent event) {
-        if (event.getKeyCode() == KeyEvent.VK_ESCAPE) {
-            gameState = GameState.Menu;
-        }
-    }
-
     @Override
     public void keyReleased(KeyEvent event) {
         if (gameState == GameState.Game) {
@@ -390,8 +338,8 @@ public class Game extends JPanel implements Runnable, KeyListener {
 
     @Override
     public void keyTyped(KeyEvent event) {
-        if (gameState == GameState.GameOver && !Character.isISOControl(event.getKeyChar())) {
-            playerName += event.getKeyChar();
+        if (gameState == GameState.GameOver) {
+            gameOver.receiveInput(event);
         }
     }
 }
