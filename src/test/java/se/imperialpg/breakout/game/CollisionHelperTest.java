@@ -5,12 +5,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import se.imperialpg.breakout.entity.Ball;
 import se.imperialpg.breakout.entity.Block;
 import se.imperialpg.breakout.entity.Paddle;
+import se.imperialpg.breakout.util.CollisionHelper;
 
 class CollisionHelperTest {
     private final TrackingGame game = new TrackingGame();
@@ -45,14 +47,60 @@ class CollisionHelperTest {
     }
 
     @Test
-    void reportsScreenEdgeOverlapCenters() {
-        TrackingBall ball = game.spawnBall(0, 0);
+    void reportsScreenEdgeOverlapCentersBelowHud() {
+        TrackingBall ball = game.spawnBall(0, 70);
+        ball.bounceX();
         CollisionHelper collisionHelper = new CollisionHelper(game);
 
         collisionHelper.checkBallIntersections(List.of(ball), gameProperties);
 
-        assertEquals(List.of(new Point2D.Double(8, 0.5), new Point2D.Double(0.5, 8)),
+        assertEquals(List.of(new Point2D.Double(8, 70.5), new Point2D.Double(0.5, 78)),
                 ball.intersections);
+        assertEquals(1, ball.getVelocityX());
+        assertEquals(1, ball.getVelocityY());
+    }
+
+    @Test
+    void delegatesTopEdgeBounceToBallIntersectionHandler() {
+        TrackingBall ball = game.spawnBall(100, 55);
+        ball.bounceY();
+        CollisionHelper collisionHelper = new CollisionHelper(game);
+
+        collisionHelper.checkBallIntersections(List.of(ball), gameProperties);
+
+        assertEquals(List.of(new Point2D.Double(108, 70.5)), ball.intersections);
+        assertEquals(-1, ball.getVelocityY());
+    }
+
+    @Test
+    void bouncesFromRightEdgeAtBallWidthAdjustedPosition() {
+        TrackingBall ball = game.spawnBall(784, 100);
+        CollisionHelper collisionHelper = new CollisionHelper(game);
+
+        collisionHelper.checkBallIntersections(List.of(ball), gameProperties);
+
+        assertEquals(-1, ball.getVelocityX());
+    }
+
+    @Test
+    void doesNotEndGameUntilBallBottomReachesScreenEdge() {
+        TrackingBall ball = game.spawnBall(100, 583);
+        CollisionHelper collisionHelper = new CollisionHelper(game);
+
+        collisionHelper.checkBallIntersections(List.of(ball), gameProperties);
+
+        assertFalse(game.endGameCalled);
+    }
+
+    @Test
+    void detectsGameOverForBallCreatedAfterCollisionHelper() {
+        TrackingGame newGame = new TrackingGame();
+        CollisionHelper collisionHelper = new CollisionHelper(newGame);
+        newGame.spawnBall(100, 584);
+
+        collisionHelper.checkBallIntersections(List.of(), gameProperties);
+
+        assertTrue(newGame.endGameCalled);
     }
 
     @Test
@@ -63,7 +111,6 @@ class CollisionHelperTest {
         collisionHelper.checkBallIntersections(List.of(ball), gameProperties);
 
         assertTrue(game.endGameCalled);
-        assertEquals(List.of(new Point2D.Double(108, 599.5)), ball.intersections);
     }
 
     private static final class TrackingBall extends Ball {
@@ -75,6 +122,7 @@ class CollisionHelperTest {
 
         @Override
         public void onIntersection(double x, double y) {
+            super.onIntersection(x, y);
             intersections.add(new Point2D.Double(x, y));
         }
     }

@@ -2,7 +2,7 @@ package se.imperialpg.breakout.entity;
 
 import se.imperialpg.breakout.game.Game;
 import se.imperialpg.breakout.game.GameObject;
-import se.imperialpg.breakout.game.BallCollider;
+import se.imperialpg.breakout.util.BallCollider;
 
 import java.awt.Color;
 import java.awt.Graphics2D;

@@ -1,12 +1,11 @@
-package se.imperialpg.breakout.game;
-
-import org.junit.jupiter.api.Test;
+package se.imperialpg.breakout.game.gamestate;
 
 import java.awt.Canvas;
 import java.awt.event.KeyEvent;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import org.junit.jupiter.api.Test;
 
 class MenuTest {
 

@@ -3,8 +3,8 @@ package se.imperialpg.breakout.entity;
 import se.imperialpg.breakout.game.Game;
 import se.imperialpg.breakout.game.GameObject;
 import se.imperialpg.breakout.game.GameProperties;
-import se.imperialpg.breakout.game.InputReceiver;
-import se.imperialpg.breakout.game.BallCollider;
+import se.imperialpg.breakout.util.BallCollider;
+import se.imperialpg.breakout.util.InputReceiver;
 
 import java.awt.Color;
 import java.awt.Graphics2D;

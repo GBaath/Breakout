@@ -1,10 +1,12 @@
-package se.imperialpg.breakout.game;
+package se.imperialpg.breakout.game.gamestate;
 
 import java.awt.Color;
 import java.awt.Font;
-import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
+
+import se.imperialpg.breakout.util.InputReceiver;
+import se.imperialpg.breakout.util.TextDrawHelper;
 
 /**
  * Class for rendering and selection game state options
@@ -22,10 +24,11 @@ public final class Menu implements InputReceiver {
     private Selection selected = Selection.PLAY;
     private Selection pendingSelection;
 
-    //sent from Game
+    // sent from Game
 
     /**
      * recieve input from game class, move selection or set new pending selection
+     * 
      * @param event keyevent to process
      */
     @Override
@@ -43,6 +46,7 @@ public final class Menu implements InputReceiver {
 
     /**
      * move the current selection up or down the options menu
+     * 
      * @param direction the direction to move in
      */
     private void moveSelection(int direction) {
@@ -53,6 +57,7 @@ public final class Menu implements InputReceiver {
 
     /**
      * consumes the last selection and returns
+     * 
      * @return last selected
      */
     public Selection consumeSelection() {
@@ -63,25 +68,21 @@ public final class Menu implements InputReceiver {
 
     /**
      * renders title and option selections
-     * all options render in the middle of the screen based on text length and supplied screen width
+     * all options render in the middle of the screen based on text length and
+     * supplied screen width
+     * 
      * @param graphics renderer to use
-     * @param width width of window
-     * @param height height of window
+     * @param width    width of window
+     * @param height   height of window
      */
     public void render(Graphics2D graphics, int width, int height) {
-        //title
-        graphics.setColor(Color.WHITE);
-        graphics.setFont(new Font("Arial", Font.BOLD, 48));
-        String title = "BREAKOUT";
-        FontMetrics titleMetrics = graphics.getFontMetrics();
-        graphics.drawString(title, (width - titleMetrics.stringWidth(title)) / 2, height / 3);
+        // title
+        TextDrawHelper.drawCenteredText(graphics, "BREAKOUT", width, height / 3, Font.BOLD, 48);
 
-        //options
-        graphics.setFont(new Font("Arial", Font.BOLD, 28));
-        FontMetrics optionMetrics = graphics.getFontMetrics();
+        // options
         Selection[] options = Selection.values();
         for (int i = 0; i < options.length; i++) {
-            renderOption(graphics, optionMetrics, options[i].name(), options[i], width,
+            renderOption(graphics, options[i].name(), options[i], width,
                     height / 2 + i * SELECTION_SPACING);
         }
     }
@@ -89,18 +90,22 @@ public final class Menu implements InputReceiver {
     /**
      *
      * @param graphics renderer to use
-     * @param metrics font settings for the option
-     * @param text the text to render
-     * @param option selection enum
-     * @param width how much screen width pixels does the string take up
-     * @param y the y coordinate to render at
+     * @param metrics  font settings for the option
+     * @param text     the text to render
+     * @param option   selection enum
+     * @param width    how much screen width pixels does the string take up
+     * @param y        the y coordinate to render at
      */
-    private void renderOption(Graphics2D graphics, FontMetrics metrics, String text,
-                              Selection option, int width, int y) {
+    private void renderOption(Graphics2D graphics, String text,
+            Selection option, int width, int y) {
         boolean isSelected = selected == option;
 
-        graphics.setColor(isSelected ? Color.YELLOW : Color.WHITE);
-        String label = (isSelected ? "-> " : "  ") + text;
-        graphics.drawString(label, (width - metrics.stringWidth(label)) / 2, y);
+        if (isSelected) {
+            TextDrawHelper.drawText(graphics, ">", width / 3, y,
+                    Font.BOLD, 28);
+        }
+
+        TextDrawHelper.drawCenteredText(graphics, text, width, y, Font.BOLD, 28,
+                isSelected ? Color.YELLOW : Color.WHITE);
     }
 }
