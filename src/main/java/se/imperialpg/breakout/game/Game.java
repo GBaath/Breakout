@@ -26,31 +26,39 @@ import se.imperialpg.breakout.util.ScoreEntry;
 import se.imperialpg.breakout.util.ScoreManager;
 import se.imperialpg.breakout.util.TextDrawHelper;
 
+/**
+ * Main game class that manages the game loop, state transitions, and rendering.
+ * 
+ * @author Gustav Bååth
+ */
 public class Game extends JPanel implements Runnable, KeyListener {
-    private static final int PADDLE_SIZE_DECREASE_PER_ROUND = 10;
-    private static final int MIN_PADDLE_SIZE = 20;
     private static final System.Logger LOGGER = System.getLogger(Game.class.getName());
 
-    private final List<GameObject> objects = new ArrayList<>();
-    private final CollisionHelper collisionHelper = new CollisionHelper(this);
+    private static final int PADDLE_SIZE_DECREASE_PER_ROUND = 10;
+    private static final int MIN_PADDLE_SIZE = 20;
     private final GameProperties gameProperties = new GameProperties(
             new GameProperties.WindowProperties(800, 600, 60),
             new GameProperties.DifficultyProperties(100, 300, 3, 8));
+
+    private final CollisionHelper collisionHelper = new CollisionHelper(this);
     private final ScoreManager scoreManager = new ScoreManager();
     private List<ScoreEntry> highScores = List.of();
 
-    private final Level level = new Level(gameProperties.windowProperties());
+    private volatile GameState gameState = GameState.Menu; // start in menu
+    private final ScoreList scoreList = new ScoreList();
     private final Menu menu = new Menu();
     private final GameOver gameOver = new GameOver();
-    private final ScoreList scoreList = new ScoreList();
+
+    private final List<GameObject> objects = new ArrayList<>();
+    private final Level level = new Level(gameProperties.windowProperties());
     protected Ball ball;
-    private volatile boolean running;
-    private Thread gameThread;
-    private volatile GameState gameState = GameState.Menu; // start in menu
 
     private int score;
     private int highScore;
     private int roundNumber = 1;
+
+    private volatile boolean running;
+    private Thread gameThread;
 
     private enum GameState {
         Menu,

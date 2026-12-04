@@ -10,6 +10,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Manages the high score list for the Breakout game, including loading, saving,
+ * and submitting scores.
+ * 
+ * @author Gustav Bååth
+ */
 public class ScoreManager {
     private static final int TOP_SCORE_LIMIT = 10;
     private static final System.Logger LOGGER = System.getLogger(ScoreManager.class.getName());

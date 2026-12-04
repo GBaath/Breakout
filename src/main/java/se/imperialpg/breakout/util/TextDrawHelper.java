@@ -5,6 +5,11 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 
+/**
+ * Helper class for drawing text on the screen in the Breakout game.
+ * 
+ * @author Gustav Bååth
+ */
 public final class TextDrawHelper {
     private static final String DEFAULT_FONT_FAMILY = "MonoSpaced";
     private static final Color DEFAULT_COLOR = Color.WHITE;

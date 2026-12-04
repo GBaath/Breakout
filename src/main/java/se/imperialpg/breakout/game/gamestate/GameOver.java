@@ -8,6 +8,12 @@ import java.awt.event.KeyEvent;
 import se.imperialpg.breakout.util.InputReceiver;
 import se.imperialpg.breakout.util.TextDrawHelper;
 
+/**
+ * Class for rendering the game over screen and handling player input for name
+ * entry and actions.
+ * 
+ * @author Gustav Bååth
+ */
 public final class GameOver implements InputReceiver {
     public enum ActionCallback {
         RETURN_TO_MENU,

@@ -7,6 +7,13 @@ import se.imperialpg.breakout.game.Game;
 import se.imperialpg.breakout.game.GameObject;
 import se.imperialpg.breakout.game.GameProperties;
 
+/**
+ * Helper class for handling collision detection and response between the ball
+ * and other game objects in the Breakout game.
+ * CollisionHelper
+ * 
+ * @author Gustav Bååth
+ */
 public class CollisionHelper {
     private static final int TOP_UI_CLEARANCE = 70;
 

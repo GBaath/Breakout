@@ -8,6 +8,8 @@ import java.awt.Graphics2D;
  * A game object has a position and fixed dimensions. Subclasses define how the
  * object is initialized, updated, and rendered.
  * </p>
+ * 
+ * @author Gustav Bååth
  */
 public abstract class GameObject {
     protected double x;
