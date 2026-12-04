@@ -27,6 +27,8 @@ import se.imperialpg.breakout.util.ScoreManager;
 import se.imperialpg.breakout.util.TextDrawHelper;
 
 public class Game extends JPanel implements Runnable, KeyListener {
+    private static final int PADDLE_SIZE_DECREASE_PER_ROUND = 10;
+    private static final int MIN_PADDLE_SIZE = 20;
 
     private final List<GameObject> objects = new ArrayList<>();
     private final CollisionHelper collisionHelper = new CollisionHelper(this);
@@ -83,13 +85,43 @@ public class Game extends JPanel implements Runnable, KeyListener {
     /**
      * runs all init functions and spawn game objects
      */
-    private void initializeGame() {
+    void initializeGame() {
         objects.clear();
         gameState = GameState.Game;
         score = 0;
-        addGameObject(new Paddle(350, 550, gameProperties.difficultyProperties()));
-        ball = (Ball) addGameObject(new Ball(390, 530, gameProperties.difficultyProperties()));
-        level.initialize(this, gameProperties.difficultyProperties());
+        roundNumber = 1;
+        spawnRound();
+    }
+
+    private void spawnRound() {
+        GameProperties.DifficultyProperties difficulty = currentDifficultyProperties();
+        objects.removeIf(object -> object instanceof Paddle || object instanceof Ball);
+
+        int windowWidth = gameProperties.windowProperties().width();
+        int windowHeight = gameProperties.windowProperties().height();
+        int paddleY = windowHeight - 50;
+        addGameObject(new Paddle((windowWidth - difficulty.paddleSize()) / 2.0, paddleY, difficulty));
+        ball = (Ball) addGameObject(new Ball((windowWidth - 16) / 2.0, paddleY - 20, difficulty));
+        level.initialize(this, difficulty);
+    }
+
+    void advanceRound() {
+        roundNumber++;
+        spawnRound();
+    }
+
+    GameProperties.DifficultyProperties currentDifficultyProperties() {
+        GameProperties.DifficultyProperties baseDifficulty = gameProperties.difficultyProperties();
+        int completedRounds = roundNumber - 1;
+        int paddleSize = Math.max(Math.min(MIN_PADDLE_SIZE, baseDifficulty.paddleSize()),
+                baseDifficulty.paddleSize() - completedRounds * PADDLE_SIZE_DECREASE_PER_ROUND);
+        int ballSpeed = baseDifficulty.ballSpeed()
+                + completedRounds * Math.max(1, baseDifficulty.ballSpeed() / 10);
+        return new GameProperties.DifficultyProperties(
+                paddleSize,
+                ballSpeed,
+                baseDifficulty.blockRows(),
+                baseDifficulty.blockColumns());
     }
 
     /**
@@ -110,6 +142,15 @@ public class Game extends JPanel implements Runnable, KeyListener {
         objects.add(object);
         object.initialize(this);
         return object;
+    }
+
+    /**
+     * removes a gameobject from the subscription list
+     * 
+     * @param object the gameobject to remove
+     */
+    public void removeGameObject(GameObject object) {
+        objects.remove(object);
     }
 
     /**
@@ -179,11 +220,14 @@ public class Game extends JPanel implements Runnable, KeyListener {
     /**
      * updates all gameobjects from list
      */
-    private void updateGame() {
+    void updateGame() {
         for (GameObject object : objects) {
             object.update(gameProperties.deltaTime());
         }
         collisionHelper.checkBallIntersections(objects, gameProperties);
+        if (gameState == GameState.Game && level.isComplete()) {
+            advanceRound();
+        }
     }
 
     private void updateGameOver() {
@@ -279,6 +323,15 @@ public class Game extends JPanel implements Runnable, KeyListener {
         // debug endgame
         if (event.getKeyCode() == KeyEvent.VK_K)
             endGame();
+
+        // debug level completion
+        if (event.getID() == KeyEvent.KEY_PRESSED && event.getKeyCode() == KeyEvent.VK_L) {
+            for (var block : level.getBlocks()) {
+                while (!block.isDestroyed()) {
+                    block.onHit(collisionHelper);
+                }
+            }
+        }
 
         synchronized (this) {
             for (GameObject object : objects) {

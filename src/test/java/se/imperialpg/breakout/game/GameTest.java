@@ -2,12 +2,17 @@ package se.imperialpg.breakout.game;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.Test;
+
+import se.imperialpg.breakout.entity.Ball;
 
 class GameTest {
 
@@ -29,6 +34,35 @@ class GameTest {
         game.addGameObject(object);
 
         assertSame(game, object.initializedWith);
+    }
+
+    @Test
+    void advancingRoundRespawnsBallAndIncreasesDifficulty() {
+        Game game = new Game();
+        game.initializeGame();
+        Ball firstBall = game.getBall();
+
+        game.advanceRound();
+
+        assertNotSame(firstBall, game.getBall());
+        assertEquals(90, game.currentDifficultyProperties().paddleSize());
+        assertEquals(330, game.currentDifficultyProperties().ballSpeed());
+        assertEquals(330, Math.round(Math.hypot(
+                game.getBall().getVelocityX(), game.getBall().getVelocityY())));
+    }
+
+    @Test
+    void levelCompletionTestKeyAdvancesToTheNextRound() {
+        Game game = new Game();
+        game.initializeGame();
+        KeyEvent completeLevel = new KeyEvent(
+                game, KeyEvent.KEY_PRESSED, System.currentTimeMillis(), 0, KeyEvent.VK_L, 'l');
+
+        game.keyPressed(completeLevel);
+        game.updateGame();
+
+        assertEquals(90, game.currentDifficultyProperties().paddleSize());
+        assertEquals(330, game.currentDifficultyProperties().ballSpeed());
     }
 
     @Test

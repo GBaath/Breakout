@@ -1,6 +1,7 @@
 package se.imperialpg.breakout.util;
 
 public interface BallCollider {
-    default void onHit() {
-    }
+    void onHit(CollisionHelper collisionHelper);
+
+    boolean IsActive();
 }

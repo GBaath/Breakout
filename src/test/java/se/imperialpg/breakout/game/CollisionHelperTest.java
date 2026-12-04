@@ -148,7 +148,7 @@ class CollisionHelperTest {
         }
 
         @Override
-        public void onHit() {
+        public void onHit(CollisionHelper collisionHelper) {
             hitCount++;
         }
     }
