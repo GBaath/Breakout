@@ -50,36 +50,49 @@ class CollisionHelperTest {
     void reportsScreenEdgeOverlapCentersBelowHud() {
         TrackingBall ball = game.spawnBall(0, 70);
         ball.bounceX();
+
+        double beforeX = ball.getVelocityX();
+        double beforeY = ball.getVelocityY();
+
         CollisionHelper collisionHelper = new CollisionHelper(game);
 
         collisionHelper.checkBallIntersections(List.of(ball), gameProperties);
 
-        assertEquals(List.of(new Point2D.Double(8, 70.5), new Point2D.Double(0.5, 78)),
-                ball.intersections);
-        assertEquals(1, ball.getVelocityX());
-        assertEquals(1, ball.getVelocityY());
+        assertEquals(List.of(new Point2D.Double(8, 70.5),
+                new Point2D.Double(0.5, 78)), ball.intersections);
+
+        assertEquals(-beforeX, ball.getVelocityX());
+        assertEquals(-beforeY, ball.getVelocityY());
     }
 
     @Test
     void delegatesTopEdgeBounceToBallIntersectionHandler() {
         TrackingBall ball = game.spawnBall(100, 55);
         ball.bounceY();
+
+        double beforeY = ball.getVelocityY();
+
         CollisionHelper collisionHelper = new CollisionHelper(game);
 
         collisionHelper.checkBallIntersections(List.of(ball), gameProperties);
 
-        assertEquals(List.of(new Point2D.Double(108, 70.5)), ball.intersections);
-        assertEquals(-1, ball.getVelocityY());
+        assertEquals(List.of(new Point2D.Double(108, 70.5)),
+                ball.intersections);
+
+        assertEquals(-beforeY, ball.getVelocityY());
     }
 
     @Test
     void bouncesFromRightEdgeAtBallWidthAdjustedPosition() {
         TrackingBall ball = game.spawnBall(784, 100);
+
+        double beforeX = ball.getVelocityX();
+
         CollisionHelper collisionHelper = new CollisionHelper(game);
 
         collisionHelper.checkBallIntersections(List.of(ball), gameProperties);
 
-        assertEquals(-1, ball.getVelocityX());
+        assertEquals(-beforeX, ball.getVelocityX());
     }
 
     @Test
