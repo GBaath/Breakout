@@ -27,8 +27,8 @@ public class Paddle extends GameObject implements InputReceiver, BallCollider {
     private static final double SPEED = 300;
     private static final double SPEEDBOOST = 1.85;
 
-    private boolean movingLeft;
-    private boolean movingRight;
+    private boolean isMovingLeft;
+    private boolean isMovingRight;
     private boolean isBoosting;
 
     /**
@@ -47,7 +47,7 @@ public class Paddle extends GameObject implements InputReceiver, BallCollider {
      *
      * @param x                    the initial horizontal position of the paddle
      * @param y                    the initial vertical position of the paddle
-     * @param difficultyProperties the width of the paddle
+     * @param difficultyProperties the difficulty settings containing the paddle width
      */
     public Paddle(double x, double y, GameProperties.DifficultyProperties difficultyProperties) {
         super(x, y, difficultyProperties.paddleSize(), 16);
@@ -77,10 +77,10 @@ public class Paddle extends GameObject implements InputReceiver, BallCollider {
     public void update(double deltaTimeMillis) {
         double speed = isBoosting ? SPEED * SPEEDBOOST : SPEED;
 
-        if (movingLeft && x > 0) {
+        if (isMovingLeft && x > 0) {
             x -= speed * deltaTimeMillis / 1000;
         }
-        if (movingRight && x < 800 - width) {
+        if (isMovingRight && x < 800 - width) {
             x += speed * deltaTimeMillis / 1000;
         }
     }
@@ -98,6 +98,8 @@ public class Paddle extends GameObject implements InputReceiver, BallCollider {
 
     /**
      * Processes keyboard input to control the paddle's movement and speed.
+     * The left arrow and A keys move left, the right arrow and D keys move
+     * right, and Shift activates the speed boost.
      *
      * @param event the keyboard event containing the key code and event type
      */
@@ -107,10 +109,10 @@ public class Paddle extends GameObject implements InputReceiver, BallCollider {
 
         switch (event.getKeyCode()) {
             case moveLeftKey, moveLeftAltKey -> {
-                movingLeft = keyIsPressed;
+                isMovingLeft = keyIsPressed;
             }
             case moveRightKey, moveRightAltKey -> {
-                movingRight = keyIsPressed;
+                isMovingRight = keyIsPressed;
             }
             case boostKey -> {
                 isBoosting = keyIsPressed;
@@ -127,16 +129,7 @@ public class Paddle extends GameObject implements InputReceiver, BallCollider {
     }
 
     /**
-     * Returns the paddle's horizontal position.
-     *
-     * @return the current x-coordinate of the paddle
-     */
-    public double getXPosition() {
-        return this.x;
-    }
-
-    /**
-     * Resets the x position of the Paddle
+     * Resets the paddle's horizontal position to its initial game position.
      */
     public void resetXPosition() {
         this.x = 350;
