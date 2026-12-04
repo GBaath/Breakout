@@ -1,14 +1,15 @@
 package se.imperialpg.breakout.entity;
 
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.event.KeyEvent;
+
 import se.imperialpg.breakout.game.Game;
 import se.imperialpg.breakout.game.GameObject;
 import se.imperialpg.breakout.game.GameProperties;
 import se.imperialpg.breakout.util.BallCollider;
+import se.imperialpg.breakout.util.CollisionHelper;
 import se.imperialpg.breakout.util.InputReceiver;
-
-import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.event.KeyEvent;
 
 /**
  * Represents the player-controlled paddle in the game.
@@ -47,7 +48,8 @@ public class Paddle extends GameObject implements InputReceiver, BallCollider {
      *
      * @param x                    the initial horizontal position of the paddle
      * @param y                    the initial vertical position of the paddle
-     * @param difficultyProperties the difficulty settings containing the paddle width
+     * @param difficultyProperties the difficulty settings containing the paddle
+     *                             width
      */
     public Paddle(double x, double y, GameProperties.DifficultyProperties difficultyProperties) {
         super(x, y, difficultyProperties.paddleSize(), 16);
@@ -124,8 +126,8 @@ public class Paddle extends GameObject implements InputReceiver, BallCollider {
      * Handles a ball collision with the paddle.
      */
     @Override
-    public void onHit() {
-        BallCollider.super.onHit();
+    public void onHit(CollisionHelper collisionHelper) {
+
     }
 
     /**
@@ -133,5 +135,10 @@ public class Paddle extends GameObject implements InputReceiver, BallCollider {
      */
     public void resetXPosition() {
         this.x = 350;
+    }
+
+    @Override
+    public boolean IsActive() {
+        return true;
     }
 }

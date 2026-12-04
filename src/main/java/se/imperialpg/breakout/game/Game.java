@@ -26,27 +26,39 @@ import se.imperialpg.breakout.util.ScoreEntry;
 import se.imperialpg.breakout.util.ScoreManager;
 import se.imperialpg.breakout.util.TextDrawHelper;
 
+/**
+ * Main game class that manages the game loop, state transitions, and rendering.
+ * 
+ * @author Gustav Bååth
+ */
 public class Game extends JPanel implements Runnable, KeyListener {
+    private static final System.Logger LOGGER = System.getLogger(Game.class.getName());
 
-    private final List<GameObject> objects = new ArrayList<>();
-    private final CollisionHelper collisionHelper = new CollisionHelper(this);
+    private static final int PADDLE_SIZE_DECREASE_PER_ROUND = 10;
+    private static final int MIN_PADDLE_SIZE = 20;
     private final GameProperties gameProperties = new GameProperties(
             new GameProperties.WindowProperties(800, 600, 60),
             new GameProperties.DifficultyProperties(100, 300, 3, 8));
+
+    private final CollisionHelper collisionHelper = new CollisionHelper(this);
     private final ScoreManager scoreManager = new ScoreManager();
     private List<ScoreEntry> highScores = List.of();
 
-    private final Level level = new Level(gameProperties.windowProperties());
+    private volatile GameState gameState = GameState.Menu; // start in menu
+    private final ScoreList scoreList = new ScoreList();
     private final Menu menu = new Menu();
     private final GameOver gameOver = new GameOver();
-    private final ScoreList scoreList = new ScoreList();
+
+    private final List<GameObject> objects = new ArrayList<>();
+    private final Level level = new Level(gameProperties.windowProperties());
     protected Ball ball;
-    private volatile boolean running;
-    private volatile GameState gameState = GameState.Menu; // start in menu
 
     private int score;
     private int highScore;
     private int roundNumber = 1;
+
+    private volatile boolean running;
+    private Thread gameThread;
 
     private enum GameState {
         Menu,
@@ -74,22 +86,64 @@ public class Game extends JPanel implements Runnable, KeyListener {
     /**
      * call to start the gameloothread
      */
-    public void start() {
+    public synchronized void start() {
+        if (running || (gameThread != null && gameThread.isAlive())) {
+            LOGGER.log(System.Logger.Level.WARNING, "Game loop thread is already running.");
+            return;
+        }
+
         running = true;
-        // thread to manage framerate
-        new Thread(this, "gameloop").start();
+        try {
+            gameThread = new Thread(this, "gameloop");
+            gameThread.start();
+        } catch (IllegalThreadStateException | SecurityException e) {
+            running = false;
+            gameThread = null;
+            LOGGER.log(System.Logger.Level.ERROR, "Unable to start the game loop thread.", e);
+            throw e;
+        }
     }
 
     /**
      * runs all init functions and spawn game objects
      */
-    private void initializeGame() {
+    void initializeGame() {
         objects.clear();
         gameState = GameState.Game;
         score = 0;
-        addGameObject(new Paddle(350, 550, gameProperties.difficultyProperties()));
-        ball = (Ball) addGameObject(new Ball(390, 530, gameProperties.difficultyProperties()));
-        level.initialize(this, gameProperties.difficultyProperties());
+        roundNumber = 1;
+        spawnRound();
+    }
+
+    private void spawnRound() {
+        GameProperties.DifficultyProperties difficulty = currentDifficultyProperties();
+        objects.removeIf(object -> object instanceof Paddle || object instanceof Ball);
+
+        int windowWidth = gameProperties.windowProperties().width();
+        int windowHeight = gameProperties.windowProperties().height();
+        int paddleY = windowHeight - 50;
+        addGameObject(new Paddle((windowWidth - difficulty.paddleSize()) / 2.0, paddleY, difficulty));
+        ball = (Ball) addGameObject(new Ball((windowWidth - 16) / 2.0, paddleY - 20, difficulty));
+        level.initialize(this, difficulty);
+    }
+
+    void advanceRound() {
+        roundNumber++;
+        spawnRound();
+    }
+
+    GameProperties.DifficultyProperties currentDifficultyProperties() {
+        GameProperties.DifficultyProperties baseDifficulty = gameProperties.difficultyProperties();
+        int completedRounds = roundNumber - 1;
+        int paddleSize = Math.max(Math.min(MIN_PADDLE_SIZE, baseDifficulty.paddleSize()),
+                baseDifficulty.paddleSize() - completedRounds * PADDLE_SIZE_DECREASE_PER_ROUND);
+        int ballSpeed = baseDifficulty.ballSpeed()
+                + completedRounds * Math.max(1, baseDifficulty.ballSpeed() / 10);
+        return new GameProperties.DifficultyProperties(
+                paddleSize,
+                ballSpeed,
+                baseDifficulty.blockRows(),
+                baseDifficulty.blockColumns());
     }
 
     /**
@@ -113,28 +167,44 @@ public class Game extends JPanel implements Runnable, KeyListener {
     }
 
     /**
+     * removes a gameobject from the subscription list
+     * 
+     * @param object the gameobject to remove
+     */
+    public void removeGameObject(GameObject object) {
+        objects.remove(object);
+    }
+
+    /**
      * manages the game thread and update loops
      */
     @Override
     public void run() {
-        long frameTime = gameProperties.deltaTime();
+        try {
+            long frameTime = gameProperties.deltaTime();
 
-        while (running) {
-            long start = System.currentTimeMillis();
+            while (running) {
+                long start = System.currentTimeMillis();
 
-            update();
-            repaint();
+                update();
+                repaint();
 
-            long elapsed = (System.currentTimeMillis() - start);
-            long sleepTime = frameTime - elapsed;
+                long elapsed = (System.currentTimeMillis() - start);
+                long sleepTime = frameTime - elapsed;
 
-            if (sleepTime > 0) {
-                try {
-                    Thread.sleep(sleepTime);
-                } catch (InterruptedException ignored) {
-                    running = false;
+                if (sleepTime > 0) {
+                    try {
+                        Thread.sleep(sleepTime);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        running = false;
+                    }
                 }
             }
+        } catch (RuntimeException e) {
+            LOGGER.log(System.Logger.Level.ERROR, "Unexpected failure in the game loop; stopping it.", e);
+        } finally {
+            running = false;
         }
     }
 
@@ -179,11 +249,14 @@ public class Game extends JPanel implements Runnable, KeyListener {
     /**
      * updates all gameobjects from list
      */
-    private void updateGame() {
+    void updateGame() {
         for (GameObject object : objects) {
             object.update(gameProperties.deltaTime());
         }
         collisionHelper.checkBallIntersections(objects, gameProperties);
+        if (gameState == GameState.Game && level.isComplete()) {
+            advanceRound();
+        }
     }
 
     private void updateGameOver() {
@@ -279,6 +352,15 @@ public class Game extends JPanel implements Runnable, KeyListener {
         // debug endgame
         if (event.getKeyCode() == KeyEvent.VK_K)
             endGame();
+
+        // debug level completion
+        if (event.getID() == KeyEvent.KEY_PRESSED && event.getKeyCode() == KeyEvent.VK_L) {
+            for (var block : level.getBlocks()) {
+                while (!block.isDestroyed()) {
+                    block.onHit(collisionHelper);
+                }
+            }
+        }
 
         synchronized (this) {
             for (GameObject object : objects) {

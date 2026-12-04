@@ -1,12 +1,19 @@
 package se.imperialpg.breakout.util;
 
+import java.util.List;
+
 import se.imperialpg.breakout.entity.Ball;
 import se.imperialpg.breakout.game.Game;
 import se.imperialpg.breakout.game.GameObject;
 import se.imperialpg.breakout.game.GameProperties;
 
-import java.util.List;
-
+/**
+ * Helper class for handling collision detection and response between the ball
+ * and other game objects in the Breakout game.
+ * CollisionHelper
+ * 
+ * @author Gustav Bååth
+ */
 public class CollisionHelper {
     private static final int TOP_UI_CLEARANCE = 70;
 
@@ -14,6 +21,10 @@ public class CollisionHelper {
 
     public CollisionHelper(Game game) {
         this.game = game;
+    }
+
+    public Game getGame() {
+        return game;
     }
 
     /**
@@ -30,8 +41,15 @@ public class CollisionHelper {
 
         // call hit for objects with collider
         for (GameObject object : objects) {
-            if (object instanceof BallCollider collider && checkIntersection(ball, object)) {
-                collider.onHit();
+            if (object instanceof BallCollider collider) {
+                if (!collider.IsActive()) {
+                    continue;
+                }
+
+                if (checkIntersection(ball, object)) {
+                    collider.onHit(this);
+                }
+
             }
         }
 

@@ -7,6 +7,11 @@ import java.util.List;
 import se.imperialpg.breakout.util.ScoreEntry;
 import se.imperialpg.breakout.util.TextDrawHelper;
 
+/**
+ * Class for rendering the high score list.
+ * 
+ * @author Gustav Bååth
+ */
 public final class ScoreList {
 
     /**

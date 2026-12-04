@@ -1,6 +1,11 @@
 package se.imperialpg.breakout.util;
 
+/**
+ * Interface for objects that can collide with a ball in the Breakout game.
+ * BallCollider
+ */
 public interface BallCollider {
-    default void onHit() {
-    }
+    void onHit(CollisionHelper collisionHelper);
+
+    boolean IsActive();
 }

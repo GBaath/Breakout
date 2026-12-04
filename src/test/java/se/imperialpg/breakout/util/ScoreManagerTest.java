@@ -6,12 +6,28 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ScoreManagerTest {
     @TempDir
     Path tempDir;
+
+    @Test
+    void defaultScoreFileIsStoredInPerUserAppDataDirectory() {
+        String appData = System.getenv("APPDATA");
+        Path appDataDirectory = appData == null || appData.isBlank()
+                ? Path.of(System.getProperty("user.home"), ".breakout")
+                : Path.of(appData, "Breakout");
+
+        assertEquals(appDataDirectory.resolve("scores.txt"), ScoreManager.defaultScoreFilePath());
+    }
+
+    @Test
+    void constructorWithNullScoreFilePathThrowsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> new ScoreManager(null));
+    }
 
     @Test
     void submitScoreAndSaveScoresWriteSubmittedEntries() throws IOException {
@@ -28,7 +44,7 @@ class ScoreManagerTest {
     @Test
     void loadScoresKeepsValidEntriesAndSkipsRowsWithWrongFieldCount() throws IOException {
         Path scoreFile = tempDir.resolve("scores.txt");
-        Files.write(scoreFile, List.of("GurraB,120", "invalid", "Steffe M.,95,extra"));
+        Files.write(scoreFile, List.of("GurraB,120", "invalid", "Steffe M.,95,extra", "Broken,not-a-number"));
         ScoreManager scoreManager = new ScoreManager(scoreFile);
 
         scoreManager.loadScores();
@@ -63,5 +79,13 @@ class ScoreManagerTest {
         assertEquals(10, topScores.size());
         assertEquals(new ScoreEntry("Player11", 11), topScores.get(0));
         assertEquals(new ScoreEntry("Player2", 2), topScores.get(9));
+    }
+
+    @Test
+    void getTopScoresReturnsAnUnmodifiableList() {
+        ScoreManager scoreManager = new ScoreManager(tempDir.resolve("scores.txt"));
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> scoreManager.getTopScores().add(new ScoreEntry("GurraB", 120)));
     }
 }

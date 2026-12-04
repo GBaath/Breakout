@@ -11,6 +11,8 @@ import se.imperialpg.breakout.util.TextDrawHelper;
 /**
  * Class for rendering and selection game state options
  * call update and render each frame
+ * 
+ * @author Gustav Bååth
  */
 public final class Menu implements InputReceiver {
     private static final int SELECTION_SPACING = 50;
