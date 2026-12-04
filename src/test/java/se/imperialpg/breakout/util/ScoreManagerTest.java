@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -21,6 +22,11 @@ class ScoreManagerTest {
                 : Path.of(appData, "Breakout");
 
         assertEquals(appDataDirectory.resolve("scores.txt"), ScoreManager.defaultScoreFilePath());
+    }
+
+    @Test
+    void constructorWithNullScoreFilePathThrowsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> new ScoreManager(null));
     }
 
     @Test
@@ -73,5 +79,13 @@ class ScoreManagerTest {
         assertEquals(10, topScores.size());
         assertEquals(new ScoreEntry("Player11", 11), topScores.get(0));
         assertEquals(new ScoreEntry("Player2", 2), topScores.get(9));
+    }
+
+    @Test
+    void getTopScoresReturnsAnUnmodifiableList() {
+        ScoreManager scoreManager = new ScoreManager(tempDir.resolve("scores.txt"));
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> scoreManager.getTopScores().add(new ScoreEntry("GurraB", 120)));
     }
 }
