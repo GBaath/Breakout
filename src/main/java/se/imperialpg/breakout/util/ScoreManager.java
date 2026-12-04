@@ -12,6 +12,7 @@ import java.util.List;
 
 public class ScoreManager {
     private static final int TOP_SCORE_LIMIT = 10;
+    private static final System.Logger LOGGER = System.getLogger(ScoreManager.class.getName());
 
     private final Path scoreFilePath;
     private ArrayList<ScoreEntry> scores = new ArrayList<>();
@@ -103,7 +104,7 @@ public class ScoreManager {
                 writer.flush();
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(System.Logger.Level.ERROR, "Unable to save scores to " + scoreFilePath, e);
         }
     }
 
@@ -118,22 +119,26 @@ public class ScoreManager {
      * Loads the scores from the score file.
      */
     public void loadScores() {
+        ArrayList<ScoreEntry> loadedScores = new ArrayList<>();
         try {
             ensureScoreFileExists();
             try (BufferedReader reader = Files.newBufferedReader(scoreFilePath)) {
-                scores = new ArrayList<>();
                 String line;
                 while ((line = reader.readLine()) != null) {
                     String[] parts = line.split(",");
                     if (parts.length == 2) {
-                        String playerName = parts[0];
-                        int score = Integer.parseInt(parts[1]);
-                        scores.add(new ScoreEntry(playerName, score));
+                        try {
+                            loadedScores.add(new ScoreEntry(parts[0], Integer.parseInt(parts[1])));
+                        } catch (NumberFormatException e) {
+                            LOGGER.log(System.Logger.Level.WARNING,
+                                    "Skipping malformed score entry in " + scoreFilePath + ": " + line, e);
+                        }
                     }
                 }
             }
+            scores = loadedScores;
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.log(System.Logger.Level.ERROR, "Unable to load scores from " + scoreFilePath, e);
         }
     }
 }

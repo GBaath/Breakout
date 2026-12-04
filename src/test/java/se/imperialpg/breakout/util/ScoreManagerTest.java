@@ -38,7 +38,7 @@ class ScoreManagerTest {
     @Test
     void loadScoresKeepsValidEntriesAndSkipsRowsWithWrongFieldCount() throws IOException {
         Path scoreFile = tempDir.resolve("scores.txt");
-        Files.write(scoreFile, List.of("GurraB,120", "invalid", "Steffe M.,95,extra"));
+        Files.write(scoreFile, List.of("GurraB,120", "invalid", "Steffe M.,95,extra", "Broken,not-a-number"));
         ScoreManager scoreManager = new ScoreManager(scoreFile);
 
         scoreManager.loadScores();

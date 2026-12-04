@@ -29,6 +29,7 @@ import se.imperialpg.breakout.util.TextDrawHelper;
 public class Game extends JPanel implements Runnable, KeyListener {
     private static final int PADDLE_SIZE_DECREASE_PER_ROUND = 10;
     private static final int MIN_PADDLE_SIZE = 20;
+    private static final System.Logger LOGGER = System.getLogger(Game.class.getName());
 
     private final List<GameObject> objects = new ArrayList<>();
     private final CollisionHelper collisionHelper = new CollisionHelper(this);
@@ -44,6 +45,7 @@ public class Game extends JPanel implements Runnable, KeyListener {
     private final ScoreList scoreList = new ScoreList();
     protected Ball ball;
     private volatile boolean running;
+    private Thread gameThread;
     private volatile GameState gameState = GameState.Menu; // start in menu
 
     private int score;
@@ -76,10 +78,22 @@ public class Game extends JPanel implements Runnable, KeyListener {
     /**
      * call to start the gameloothread
      */
-    public void start() {
+    public synchronized void start() {
+        if (running || (gameThread != null && gameThread.isAlive())) {
+            LOGGER.log(System.Logger.Level.WARNING, "Game loop thread is already running.");
+            return;
+        }
+
         running = true;
-        // thread to manage framerate
-        new Thread(this, "gameloop").start();
+        try {
+            gameThread = new Thread(this, "gameloop");
+            gameThread.start();
+        } catch (IllegalThreadStateException | SecurityException e) {
+            running = false;
+            gameThread = null;
+            LOGGER.log(System.Logger.Level.ERROR, "Unable to start the game loop thread.", e);
+            throw e;
+        }
     }
 
     /**
@@ -158,24 +172,31 @@ public class Game extends JPanel implements Runnable, KeyListener {
      */
     @Override
     public void run() {
-        long frameTime = gameProperties.deltaTime();
+        try {
+            long frameTime = gameProperties.deltaTime();
 
-        while (running) {
-            long start = System.currentTimeMillis();
+            while (running) {
+                long start = System.currentTimeMillis();
 
-            update();
-            repaint();
+                update();
+                repaint();
 
-            long elapsed = (System.currentTimeMillis() - start);
-            long sleepTime = frameTime - elapsed;
+                long elapsed = (System.currentTimeMillis() - start);
+                long sleepTime = frameTime - elapsed;
 
-            if (sleepTime > 0) {
-                try {
-                    Thread.sleep(sleepTime);
-                } catch (InterruptedException ignored) {
-                    running = false;
+                if (sleepTime > 0) {
+                    try {
+                        Thread.sleep(sleepTime);
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        running = false;
+                    }
                 }
             }
+        } catch (RuntimeException e) {
+            LOGGER.log(System.Logger.Level.ERROR, "Unexpected failure in the game loop; stopping it.", e);
+        } finally {
+            running = false;
         }
     }
 
