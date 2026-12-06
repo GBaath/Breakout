@@ -85,4 +85,83 @@ class BallTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new Ball(100, 100, invalidDifficulty));
     }
+
+    @Test
+    void collisionPreservesTotalSpeed() {
+        Ball ball = new Ball(100, 100, difficulty);
+
+        double beforeSpeed = Math.hypot(
+                ball.getVelocityX(), ball.getVelocityY());
+
+        ball.onIntersection(115, 108);
+
+        double afterSpeed = Math.hypot(
+                ball.getVelocityX(), ball.getVelocityY());
+
+        assertEquals(beforeSpeed, afterSpeed, 0.001);
+    }
+
+    @Test
+    void collisionReversesHorizontalDirection() {
+        Ball ball = new Ball(100, 100, difficulty);
+
+        ball.onIntersection(115, 108);
+
+        assertTrue(ball.getVelocityX() < 0);
+        assertTrue(ball.getVelocityY() < 0);
+    }
+
+    @Test
+    void collisionReversesVerticalDirection() {
+        Ball ball = new Ball(100, 100, difficulty);
+
+        ball.onIntersection(108, 101);
+
+        assertTrue(ball.getVelocityX() > 0);
+        assertTrue(ball.getVelocityY() > 0);
+    }
+
+    @Test
+    void reflectionVariationDoesNotExceedTenDegrees() {
+        for (int i = 0; i < 100; i++) {
+            Ball ball = new Ball(100, 100, difficulty);
+
+            double expectedAngle = Math.atan2(
+                    ball.getVelocityY(), -ball.getVelocityX());
+
+            ball.onIntersection(115, 108);
+
+            double actualAngle = Math.atan2(
+                    ball.getVelocityY(), ball.getVelocityX());
+
+            double difference = Math.abs(
+                    Math.toDegrees(actualAngle - expectedAngle));
+
+            assertTrue(difference <= 10.001);
+        }
+    }
+
+    @Test
+    void repeatedCollisionsMaintainMinimumVelocityComponents() {
+        Ball ball = new Ball(100, 100, difficulty);
+
+        for (int i = 0; i < 1000; i++) {
+            if (ball.getVelocityX() > 0) {
+                ball.onIntersection(115, 108);
+            } else {
+                ball.onIntersection(101, 108);
+            }
+
+            double speed = Math.hypot(
+                    ball.getVelocityX(), ball.getVelocityY());
+
+            double minComponent = speed * 0.25;
+
+            assertTrue(Math.abs(ball.getVelocityX())
+                    >= minComponent - 0.001);
+
+            assertTrue(Math.abs(ball.getVelocityY())
+                    >= minComponent - 0.001);
+        }
+    }
 }

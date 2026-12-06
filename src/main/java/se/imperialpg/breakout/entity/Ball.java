@@ -6,7 +6,7 @@ import se.imperialpg.breakout.game.GameObject;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import se.imperialpg.breakout.game.GameProperties;
-
+import java.util.Random;
 /**
  * Represents the ball in the Breakout game.
  * Handles movement, velocity and collision responses.
@@ -19,6 +19,9 @@ public class Ball extends GameObject {
 
     /** Vertical velocity in pixels per second. */
     private double velocityY;
+
+    /** Random number generator used to vary reflection angles. */
+    private final Random random = new Random();
 
     /**
      * Returns the horizontal velocity of the ball.
@@ -54,6 +57,36 @@ public class Ball extends GameObject {
 
     public void bounceY() {
         velocityY = velocityY * -1;
+    }
+
+    /**
+     * Randomizes the reflection angle by up to 10 degrees
+     * while preserving the total speed and direction signs.
+     * Rejects angle variations that would reduce either
+     * velocity component below 25 percent of the total speed.
+     */
+
+    private void randomizeDirection() {
+        double speed = Math.hypot(velocityX, velocityY);
+        double angle = Math.atan2(velocityY, velocityX);
+
+        double variation = Math.toRadians(
+                random.nextDouble() * 20 - 10);
+
+        double newAngle = angle + variation;
+
+        double newX = speed * Math.cos(newAngle);
+        double newY = speed * Math.sin(newAngle);
+
+        double minComponent = speed * 0.25;
+
+        if (newX * velocityX > 0 && newY * velocityY > 0
+                && Math.abs(newX) >= minComponent
+                && Math.abs(newY) >= minComponent) {
+
+            velocityX = newX;
+            velocityY = newY;
+        }
     }
 
     /**
@@ -117,6 +150,8 @@ public class Ball extends GameObject {
     /**
      * Determines the bounce direction based on the intersection
      * point and the current velocity of the ball.
+     * Applies a random angle variation after a successful bounce
+     * while preserving the total speed.
      *
      * @param x horizontal coordinate of the intersection
      * @param y vertical coordinate of the intersection
@@ -131,13 +166,14 @@ public class Ball extends GameObject {
         double offsetX = x - centerX;
         double offsetY = y - centerY;
 
-        // determine if we should bounce x or y based on offset and velocity
         if (Math.abs(offsetX) / width > Math.abs(offsetY) / height) {
             if (offsetX * velocityX > 0) {
                 bounceX();
+                randomizeDirection();
             }
         } else if (offsetY * velocityY > 0) {
             bounceY();
+            randomizeDirection();
         }
     }
 

@@ -53,6 +53,7 @@ class CollisionHelperTest {
 
         double beforeX = ball.getVelocityX();
         double beforeY = ball.getVelocityY();
+        double beforeSpeed = Math.hypot(beforeX, beforeY);
 
         CollisionHelper collisionHelper = new CollisionHelper(game);
 
@@ -61,8 +62,11 @@ class CollisionHelperTest {
         assertEquals(List.of(new Point2D.Double(8, 70.5),
                 new Point2D.Double(0.5, 78)), ball.intersections);
 
-        assertEquals(-beforeX, ball.getVelocityX());
-        assertEquals(-beforeY, ball.getVelocityY());
+        assertTrue(beforeX * ball.getVelocityX() < 0);
+        assertTrue(beforeY * ball.getVelocityY() < 0);
+
+        assertEquals(beforeSpeed,
+                Math.hypot(ball.getVelocityX(), ball.getVelocityY()), 0.001);
     }
 
     @Test
@@ -71,6 +75,8 @@ class CollisionHelperTest {
         ball.bounceY();
 
         double beforeY = ball.getVelocityY();
+        double beforeSpeed = Math.hypot(
+                ball.getVelocityX(), ball.getVelocityY());
 
         CollisionHelper collisionHelper = new CollisionHelper(game);
 
@@ -79,7 +85,10 @@ class CollisionHelperTest {
         assertEquals(List.of(new Point2D.Double(108, 70.5)),
                 ball.intersections);
 
-        assertEquals(-beforeY, ball.getVelocityY());
+        assertTrue(beforeY * ball.getVelocityY() < 0);
+
+        assertEquals(beforeSpeed,
+                Math.hypot(ball.getVelocityX(), ball.getVelocityY()), 0.001);
     }
 
     @Test
@@ -87,12 +96,17 @@ class CollisionHelperTest {
         TrackingBall ball = game.spawnBall(784, 100);
 
         double beforeX = ball.getVelocityX();
+        double beforeSpeed = Math.hypot(
+                ball.getVelocityX(), ball.getVelocityY());
 
         CollisionHelper collisionHelper = new CollisionHelper(game);
 
         collisionHelper.checkBallIntersections(List.of(ball), gameProperties);
 
-        assertEquals(-beforeX, ball.getVelocityX());
+        assertTrue(beforeX * ball.getVelocityX() < 0);
+
+        assertEquals(beforeSpeed,
+                Math.hypot(ball.getVelocityX(), ball.getVelocityY()), 0.001);
     }
 
     @Test
