@@ -1,5 +1,6 @@
 package se.imperialpg.breakout.level;
 
+import se.imperialpg.breakout.entity.Block;
 import se.imperialpg.breakout.game.Game;
 import se.imperialpg.breakout.game.GameProperties;
 
@@ -79,5 +80,36 @@ public class LevelTest {
 
             assertEquals(expectedHP, level.getBlocks().get(i).gethealthPoints());
         }
+    }
+
+    @Test
+    void reinitializingResetsExistingBlocksWithoutDuplicatingThem() {
+        Block firstBlock = level.getBlocks().get(0);
+        Block secondRowBlock = level.getBlocks().get(blockColumns);
+        Block thirdRowBlock = level.getBlocks().get(blockColumns * 2);
+        firstBlock.onHit(null);
+        secondRowBlock.onHit(null);
+        thirdRowBlock.onHit(null);
+
+        level.initialize(new Game(), gp.difficultyProperties());
+
+        assertEquals(blockRows * blockColumns, level.getBlocks().size());
+        assertSame(firstBlock, level.getBlocks().get(0));
+        assertEquals(2, secondRowBlock.gethealthPoints());
+        assertEquals(1, thirdRowBlock.gethealthPoints());
+        assertEquals(4, firstBlock.gethealthPoints());
+    }
+
+    @Test
+    void levelIsCompleteOnlyAfterEveryBlockIsDestroyed() {
+        assertFalse(level.isComplete());
+
+        for (Block block : level.getBlocks()) {
+            while (!block.isDestroyed()) {
+                block.onHit(null);
+            }
+        }
+
+        assertTrue(level.isComplete());
     }
 }

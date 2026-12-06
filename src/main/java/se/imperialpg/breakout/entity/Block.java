@@ -1,11 +1,12 @@
 package se.imperialpg.breakout.entity;
 
+import java.awt.Color;
+import java.awt.Graphics2D;
+
 import se.imperialpg.breakout.game.Game;
 import se.imperialpg.breakout.game.GameObject;
 import se.imperialpg.breakout.util.BallCollider;
-
-import java.awt.Color;
-import java.awt.Graphics2D;
+import se.imperialpg.breakout.util.CollisionHelper;
 
 /**
  * Represents a breakable block in the game.
@@ -35,8 +36,8 @@ public class Block extends GameObject implements BallCollider {
      * Creates a block with the specified position and health points.
      * The block is 80 pixels wide and 20 pixels high.
      *
-     * @param x the x-coordinate of the block
-     * @param y the y-coordinate of the block
+     * @param x            the x-coordinate of the block
+     * @param y            the y-coordinate of the block
      * @param healthPoints the number of health points for the block
      */
     public Block(double x, double y, int healthPoints) {
@@ -54,19 +55,19 @@ public class Block extends GameObject implements BallCollider {
      */
     private void defineColor(int healthPoints) {
         switch (healthPoints) {
-                case 1 -> {
-                    this.color = Color.GREEN;
-                }
-                case 2 -> {
-                    this.color = Color.ORANGE;
-                }
-                case 4 -> {
-                    this.color = Color.RED;
-                }
-                default -> {
-                    this.color = Color.BLUE;
-                }
+            case 1 -> {
+                this.color = Color.GREEN;
             }
+            case 2 -> {
+                this.color = Color.ORANGE;
+            }
+            case 4 -> {
+                this.color = Color.RED;
+            }
+            default -> {
+                this.color = Color.BLUE;
+            }
+        }
     }
 
     /**
@@ -85,7 +86,7 @@ public class Block extends GameObject implements BallCollider {
      *         {@code false} otherwise
      */
     public boolean isDestroyed() {
-        if (healthPoints == 0) {
+        if (healthPoints <= 0) {
             return true;
         } else
             return false;
@@ -98,6 +99,16 @@ public class Block extends GameObject implements BallCollider {
      */
     public int gethealthPoints() {
         return healthPoints;
+    }
+
+    /**
+     * Restores the block to the supplied number of health points.
+     *
+     * @param healthPoints the health points to restore
+     */
+    public void resetHealthPoints(int healthPoints) {
+        this.healthPoints = healthPoints;
+        defineColor(healthPoints);
     }
 
     /**
@@ -123,9 +134,11 @@ public class Block extends GameObject implements BallCollider {
      * Reduces the block's health by one when it is hit by a ball.
      */
     @Override
-    public void onHit() {
-        BallCollider.super.onHit();
+    public void onHit(CollisionHelper collisionHelper) {
         healthPoints--;
+        if (healthPoints <= 0) {
+            healthPoints = 0;
+        }
     }
 
     /**
@@ -139,5 +152,10 @@ public class Block extends GameObject implements BallCollider {
             graphics.setColor(getColor());
             graphics.fillRect((int) x, (int) y, width, height);
         }
+    }
+
+    @Override
+    public boolean IsActive() {
+        return !isDestroyed();
     }
 }

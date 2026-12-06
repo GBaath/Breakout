@@ -35,12 +35,19 @@ public class Level extends GameObject {
     }
 
     /**
-     * Initializes the level by adding blocks according to the difficulty settings.
+     * Initializes the level by adding or resetting blocks according to the
+     * difficulty settings.
      *
      * @param game                 the game in which the blocks are created
      * @param difficultyProperties the properties that define the block grid size
      */
     public void initialize(Game game, GameProperties.DifficultyProperties difficultyProperties) {
+        // remove from gamelist so that we can reinitialize the level without creating
+        // new blocks
+        blocks.forEach(game::removeGameObject);
+
+        // spawn blocks that dont exist yet
+        int blockIndex = 0;
         for (int row = 0; row < difficultyProperties.blockRows(); row++) {
             for (int column = 0; column < difficultyProperties.blockColumns(); column++) {
                 int blockHP;
@@ -56,10 +63,26 @@ public class Level extends GameObject {
                         blockHP = 1;
                     }
                 }
-                Block block = new Block(40 + column * 90, 90 + row * 30, blockHP);
-                blocks.add(block);
+
+                // either reset existing block or create a new one
+                Block block;
+                if (blockIndex < blocks.size()) {
+                    block = blocks.get(blockIndex);
+                    block.resetHealthPoints(blockHP);
+                } else {
+                    block = new Block(40 + column * 90, 90 + row * 30, blockHP);
+                    blocks.add(block);
+                }
+
+                // add the block to the game and increment the index
                 game.addGameObject(block);
+                blockIndex++;
             }
+        }
+
+        // remove any remaining blocks that are no longer needed
+        if (blockIndex < blocks.size()) {
+            blocks.subList(blockIndex, blocks.size()).clear();
         }
     }
 
@@ -109,5 +132,14 @@ public class Level extends GameObject {
      */
     public List<Block> getBlocks() {
         return List.copyOf(blocks);
+    }
+
+    /**
+     * Checks whether every block in the level has been destroyed.
+     *
+     * @return {@code true} when the level contains blocks and all are destroyed
+     */
+    public boolean isComplete() {
+        return !blocks.isEmpty() && blocks.stream().allMatch(Block::isDestroyed);
     }
 }

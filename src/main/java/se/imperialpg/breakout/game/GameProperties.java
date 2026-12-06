@@ -1,5 +1,13 @@
 package se.imperialpg.breakout.game;
 
+/**
+ * Record representing the properties for configuring the game.
+ * GameProperties
+ * @param windowProperties properties for the game window, including width, height, and frames per second (fps)
+ * @param difficultyProperties properties defining the difficulty settings, including paddle size, ball speed, and block grid dimensions
+ * 
+ * @author Gustav Bååth
+ */
 public record GameProperties(WindowProperties windowProperties, DifficultyProperties difficultyProperties) {
 
     /**
