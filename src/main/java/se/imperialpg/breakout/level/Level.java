@@ -103,7 +103,7 @@ public class Level extends GameObject {
     }
 
     /**
-     * Returns the blocks currently contained by this level.
+     * Returns the blocks contained by this level.
      *
      * @return a copy of the levels List of Blocks
      */
