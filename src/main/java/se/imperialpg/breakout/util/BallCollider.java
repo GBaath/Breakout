@@ -8,4 +8,8 @@ public interface BallCollider {
     void onHit(CollisionHelper collisionHelper);
 
     boolean IsActive();
+
+    default int getScore() {
+        return 0;
+    }
 }

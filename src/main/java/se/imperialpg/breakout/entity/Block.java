@@ -19,6 +19,7 @@ import se.imperialpg.breakout.util.CollisionHelper;
  */
 public class Block extends GameObject implements BallCollider {
     private int healthPoints = 1;
+    private int maxHealthPoints = 1;
     private Color color;
 
     /**
@@ -36,13 +37,15 @@ public class Block extends GameObject implements BallCollider {
      * Creates a block with the specified position and health points.
      * The block is 80 pixels wide and 20 pixels high.
      *
-     * @param x            the x-coordinate of the block
-     * @param y            the y-coordinate of the block
-     * @param healthPoints the number of health points for the block
+     * @param x               the x-coordinate of the block
+     * @param y               the y-coordinate of the block
+     * @param healthPoints    the number of health points for the block
+     * @param maxHealthPoints the maximum number of health points for the block
      */
     public Block(double x, double y, int healthPoints) {
         super(x, y, 80, 20);
         this.healthPoints = healthPoints;
+        this.maxHealthPoints = healthPoints;
         defineColor(healthPoints);
     }
 
@@ -76,6 +79,9 @@ public class Block extends GameObject implements BallCollider {
      * @return the color used to render the block
      */
     private Color getColor() {
+        // Ensure the color is defined based on the current health points
+        // mod by Gustav B
+        defineColor(healthPoints);
         return this.color;
     }
 
@@ -119,6 +125,17 @@ public class Block extends GameObject implements BallCollider {
     @Override
     public void initialize(Game game) {
 
+    }
+
+    /**
+     * Returns the score value of the block, which is equal to its maximum health
+     * points.
+     *
+     * @return the score value of the block
+     */
+    @Override
+    public int getScore() {
+        return maxHealthPoints;
     }
 
     /**

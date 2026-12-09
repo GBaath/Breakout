@@ -132,6 +132,13 @@ public class Game extends JPanel implements Runnable, KeyListener {
         spawnRound();
     }
 
+    public void addScore(int points) {
+        score += points;
+        if (score > highScore) {
+            highScore = score;
+        }
+    }
+
     GameProperties.DifficultyProperties currentDifficultyProperties() {
         GameProperties.DifficultyProperties baseDifficulty = gameProperties.difficultyProperties();
         int completedRounds = roundNumber - 1;

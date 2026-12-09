@@ -48,6 +48,7 @@ public class CollisionHelper {
 
                 if (checkIntersection(ball, object)) {
                     collider.onHit(this);
+                    game.addScore(collider.getScore());
                 }
 
             }
