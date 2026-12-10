@@ -82,6 +82,35 @@ public class LevelTest {
         }
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "1, 0",
+            "0, 1",
+            "1, -1",
+            "-1, 1"
+    })
+    void levelShouldThrowExceptionIfWindowDimensionsAreZeroOrNegative(int width, int height) {
+        GameProperties.WindowProperties windowProperties = new GameProperties.WindowProperties(width, height, 60);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new Level(windowProperties));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "1, 0",
+            "0, 1",
+            "1, -1",
+            "-1, 1"
+    })
+    void levelShouldThrowExceptionIfRowsOrColumnsAreZeroOrNegative(int row, int column) {
+        GameProperties.DifficultyProperties difficultyProperties = new GameProperties.DifficultyProperties(paddleSize,
+                ballSpeed, row, column);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> level.initialize(game, difficultyProperties));
+    }
+
     @Test
     void reinitializingResetsExistingBlocksWithoutDuplicatingThem() {
         Block firstBlock = level.getBlocks().get(0);
