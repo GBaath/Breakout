@@ -111,25 +111,25 @@ public class PaddleTest {
         assertEquals(initialXPos - SPEED, paddle.getX(), 0.001);
     }
 
-        @Test
-        void paddleShouldMove85PercentFurtherWhenBoosting() {
-            paddle.receiveInput(moveLeftKeyPressed);
-            paddle.update(DELTA_TIME);
+    @Test
+    void paddleShouldMove85PercentFurtherWhenBoosting() {
+        paddle.receiveInput(moveLeftKeyPressed);
+        paddle.update(DELTA_TIME);
 
-            double nonBoostEndX = paddle.getX();
-            double nonBoostedDistanceInPixels = initialXPos - nonBoostEndX;
+        double nonBoostEndX = paddle.getX();
+        double nonBoostedDistanceInPixels = initialXPos - nonBoostEndX;
 
-            // Reset Paddle position
-            paddle.resetXPosition();
+        // Reset Paddle position
+        paddle.resetXPosition();
 
-            // Give Paddle Boost and MoveLeft input before updating
-            paddle.receiveInput(moveLeftKeyPressed);
-            paddle.receiveInput(boostKeyPressed);
-            paddle.update(DELTA_TIME);
+        // Give Paddle Boost and MoveLeft input before updating
+        paddle.receiveInput(moveLeftKeyPressed);
+        paddle.receiveInput(boostKeyPressed);
+        paddle.update(DELTA_TIME);
 
-            double boostEndX = paddle.getX();
-            double boostedDistanceInPixels = initialXPos - boostEndX;
+        double boostEndX = paddle.getX();
+        double boostedDistanceInPixels = initialXPos - boostEndX;
 
-            assertEquals(SPEEDBOOST, (boostedDistanceInPixels / nonBoostedDistanceInPixels), 0.001);
-        }
+        assertEquals(SPEEDBOOST, (boostedDistanceInPixels / nonBoostedDistanceInPixels), 0.001);
+    }
 }
