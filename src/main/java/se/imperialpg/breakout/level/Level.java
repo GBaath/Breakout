@@ -31,7 +31,24 @@ public class Level extends GameObject {
      * @param windowProperties the properties containing the window dimensions
      */
     public Level(GameProperties.WindowProperties windowProperties) {
-        super(0, 0, windowProperties.width(), windowProperties.height());
+        super(0, 0,
+                validateWindowDimensions(windowProperties.width()),
+                validateWindowDimensions(windowProperties.height()));
+    }
+
+    /**
+     * Validates that windows dimension are valid
+     * 
+     * @param value the width or height from {@link GameProperties.WindowProperties}
+     * @throws IllegalArgumentException if value is 0 or negative
+     * @return the window dimension
+     */
+    private static int validateWindowDimensions(int value) {
+        int dimension = value;
+        if (dimension <= 0) {
+            throw new IllegalArgumentException("Window dimension cannot be 0 or negative");
+        }
+        return dimension;
     }
 
     /**
@@ -40,6 +57,9 @@ public class Level extends GameObject {
      *
      * @param game                 the game in which the blocks are created
      * @param difficultyProperties the properties that define the block grid size
+     * 
+     * @throws IllegalArgumentException if {@link GameProperties.WindowProperties}
+     *                                  rows or columns are 0 or negative
      */
     public void initialize(Game game, GameProperties.DifficultyProperties difficultyProperties) {
         // remove from gamelist so that we can reinitialize the level without creating
@@ -48,8 +68,16 @@ public class Level extends GameObject {
 
         // spawn blocks that dont exist yet
         int blockIndex = 0;
-        for (int row = 0; row < difficultyProperties.blockRows(); row++) {
-            for (int column = 0; column < difficultyProperties.blockColumns(); column++) {
+        int blockRow = difficultyProperties.blockRows();
+        int blockColumn = difficultyProperties.blockColumns();
+
+        if (blockRow <= 0 || blockColumn <= 0) {
+            throw new IllegalArgumentException(String
+                    .format("Level Grid cannot be 0 or negative. Got Rows: %d, Colums: %d", blockRow, blockColumn));
+        }
+
+        for (int row = 0; row < blockRow; row++) {
+            for (int column = 0; column < blockColumn; column++) {
                 int blockHP;
 
                 switch (row) {

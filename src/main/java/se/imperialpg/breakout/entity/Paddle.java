@@ -52,7 +52,24 @@ public class Paddle extends GameObject implements InputReceiver, BallCollider {
      *                             width
      */
     public Paddle(double x, double y, GameProperties.DifficultyProperties difficultyProperties) {
-        super(x, y, difficultyProperties.paddleSize(), 16);
+        super(x, y, validatePaddleSize(difficultyProperties), 16);
+    }
+
+    /**
+     * Validates that {@code difficultyProperties.paddleSize()} is not 0 or
+     * negative.
+     * 
+     * @param difficultyProperties the difficulty settings containing the paddle
+     *                             width
+     * @throws IllegalArgumentException if Paddle width is o or negative
+     * @return the Paddle's width
+     */
+    private static int validatePaddleSize(GameProperties.DifficultyProperties difficultyProperties) {
+        int size = difficultyProperties.paddleSize();
+        if (size <= 0) {
+            throw new IllegalArgumentException("paddleSize cannot be 0 or negative");
+        }
+        return size;
     }
 
     /**
@@ -74,9 +91,13 @@ public class Paddle extends GameObject implements InputReceiver, BallCollider {
      *
      * @param deltaTimeMillis the time elapsed since the previous update, in
      *                        milliseconds
+     * @throws IllegalArgumentException if {@code deltaTimeMillis} is negative
      */
     @Override
     public void update(double deltaTimeMillis) {
+        if (deltaTimeMillis <= 0.0) {
+            throw new IllegalArgumentException("deltaTimeMillis must be a non-negative number");
+        }
         double speed = isBoosting ? SPEED * SPEEDBOOST : SPEED;
 
         if (isMovingLeft && x > 0) {

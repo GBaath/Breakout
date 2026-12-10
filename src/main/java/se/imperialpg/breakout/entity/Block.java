@@ -36,14 +36,18 @@ public class Block extends GameObject implements BallCollider {
     /**
      * Creates a block with the specified position and health points.
      * The block is 80 pixels wide and 20 pixels high.
-     *
-     * @param x               the x-coordinate of the block
-     * @param y               the y-coordinate of the block
-     * @param healthPoints    the number of health points for the block
-     * @param maxHealthPoints the maximum number of health points for the block
+     * 
+     * @param x            the x-coordinate of the block
+     * @param y            the y-coordinate of the block
+     * @param healthPoints the number of health points for the block
+     * 
+     * @throws IllegalArgumentException if {@code healthPoints} is less than 1
      */
     public Block(double x, double y, int healthPoints) {
         super(x, y, 80, 20);
+        if (healthPoints < 1) {
+            throw new IllegalArgumentException("Health points must be at least 1");
+        }
         this.healthPoints = healthPoints;
         this.maxHealthPoints = healthPoints;
         defineColor(healthPoints);
@@ -78,10 +82,7 @@ public class Block extends GameObject implements BallCollider {
      *
      * @return the color used to render the block
      */
-    private Color getColor() {
-        // Ensure the color is defined based on the current health points
-        // mod by Gustav B
-        defineColor(healthPoints);
+    public Color getColor() {
         return this.color;
     }
 
@@ -111,8 +112,13 @@ public class Block extends GameObject implements BallCollider {
      * Restores the block to the supplied number of health points.
      *
      * @param healthPoints the health points to restore
+     * 
+     * @throws IllegalArgumentException if {@code healthPoints} is less than 1
      */
     public void resetHealthPoints(int healthPoints) {
+        if (healthPoints < 1) {
+            throw new IllegalArgumentException("Health points must be at least 1");
+        }
         this.healthPoints = healthPoints;
         defineColor(healthPoints);
     }

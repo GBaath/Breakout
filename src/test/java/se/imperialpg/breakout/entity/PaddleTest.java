@@ -9,6 +9,10 @@ import javax.swing.JPanel;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import se.imperialpg.breakout.game.GameProperties;
 
 public class PaddleTest {
 
@@ -111,25 +115,43 @@ public class PaddleTest {
         assertEquals(initialXPos - SPEED, paddle.getX(), 0.001);
     }
 
-        @Test
-        void paddleShouldMove85PercentFurtherWhenBoosting() {
-            paddle.receiveInput(moveLeftKeyPressed);
-            paddle.update(DELTA_TIME);
+    @Test
+    void paddleShouldMove85PercentFurtherWhenBoosting() {
+        paddle.receiveInput(moveLeftKeyPressed);
+        paddle.update(DELTA_TIME);
 
-            double nonBoostEndX = paddle.getX();
-            double nonBoostedDistanceInPixels = initialXPos - nonBoostEndX;
+        double nonBoostEndX = paddle.getX();
+        double nonBoostedDistanceInPixels = initialXPos - nonBoostEndX;
 
-            // Reset Paddle position
-            paddle.resetXPosition();
+        // Reset Paddle position
+        paddle.resetXPosition();
 
-            // Give Paddle Boost and MoveLeft input before updating
-            paddle.receiveInput(moveLeftKeyPressed);
-            paddle.receiveInput(boostKeyPressed);
-            paddle.update(DELTA_TIME);
+        // Give Paddle Boost and MoveLeft input before updating
+        paddle.receiveInput(moveLeftKeyPressed);
+        paddle.receiveInput(boostKeyPressed);
+        paddle.update(DELTA_TIME);
 
-            double boostEndX = paddle.getX();
-            double boostedDistanceInPixels = initialXPos - boostEndX;
+        double boostEndX = paddle.getX();
+        double boostedDistanceInPixels = initialXPos - boostEndX;
 
-            assertEquals(SPEEDBOOST, (boostedDistanceInPixels / nonBoostedDistanceInPixels), 0.001);
-        }
+        assertEquals(SPEEDBOOST, (boostedDistanceInPixels / nonBoostedDistanceInPixels), 0.001);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { 0, -1, -10 })
+    void paddleShouldThrowIllegalArgumentExceptionIfGivenZeroOrNegativePaddleSize(int paddleSize) {
+        GameProperties gameProperties = new GameProperties(
+                new GameProperties.WindowProperties(800, 600, 60),
+                new GameProperties.DifficultyProperties(paddleSize, 300, 3, 8));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new Paddle(SPAWN_X, 0, gameProperties.difficultyProperties()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = { 0.0, -0.1, -1.0, -10 })
+    void paddleShouldThrowIllegalArgumentExceptionIfGivenZeroOrNegDeltaTimeMillis(double deltaTimeMillis) {
+        assertThrows(IllegalArgumentException.class,
+                () -> paddle.update(deltaTimeMillis));
+    }
 }
